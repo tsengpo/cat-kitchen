@@ -6160,18 +6160,17 @@ function enterKitchen(n){
 }
 function broadcastState(n){
  const now=performance.now();
- if(n.pending){
-  if(now-n.sentAt>10000)lost(n);
-  return
- }
- if(now-n.sentAt<50&&n.mode===state.mode&&!events.length)return;
+ if(n.pending&&now-n.pendingAt<150)return;
+ if(n.pending&&now-n.sentAt>10000)return lost(n);
+ if(now-n.sentAt<33&&n.mode===state.mode&&!events.length)return;
  if(state.mode==='end'&&n.mode==='end')return;
  n.sentAt=now;n.mode=state.mode;
  // Routes stay on the host. On takeover both cats stop at the last confirmed position.
  const s={...state,cats:state.cats.map(c=>({...c,path:[]}))};
  const pending=send(n,{t:'state',at:now,s,sounds:events.slice()});
  if(pending){
-  n.pending=true;pending.finally(()=>{n.pending=false})
+  n.pending=true;n.pendingAt=now;
+  pending.finally(()=>{if(n.pendingAt===now)n.pending=false})
  }
 }
 // Keep malformed room messages out of the renderer and solo takeover state.
@@ -6210,20 +6209,20 @@ function acceptFrame(n,m){
  if(!n.playing)enterKitchen(n);
  n.latest={s,at:m.at,received:performance.now()};
  n.frames.push(n.latest);
- if(n.frames.length>8)n.frames.shift();
+ if(n.frames.length>14)n.frames.shift();
  if(!document.hidden&&Array.isArray(m.sounds))for(const e of m.sounds.slice(0,8))
   if(['take','swap','done','serve','late','fire','end','warning','stomp'].includes(e))cue(e)
 }
 function guestFrame(n,controls){
  const now=performance.now(),{x,z}=controls,commands=controls.commands.filter(legalCommand);
- if(commands.length||x!==n.x||z!==n.z||now-n.inputAt>160){
+ if(commands.length||(x!==n.x||z!==n.z)&&now-n.inputAt>33||now-n.inputAt>100){
   n.x=x;n.z=z;n.inputAt=now;
   send(n,{t:'input',x,z,commands,chase:state.roach?.id})
  }
  const frames=n.frames,lastFrame=n.latest;
  if(!lastFrame||session!==n)return;
  // Sample a short buffer on the host's timeline, without synchronizing clocks.
- const target=lastFrame.at+(now-lastFrame.received)-85;
+ const target=lastFrame.at+(now-lastFrame.received)-60;
  const elapsed=now-(n.drawAt??now);n.drawAt=now;
  n.cursor??=frames[0].at;
  // Absorb variable packet arrival times with a small playback speed adjustment.
