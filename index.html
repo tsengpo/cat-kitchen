@@ -110,6 +110,7 @@ h2{font-size:27px;margin:0 0 15px}#choices{display:flex;gap:9px;margin-bottom:20
 #lobby input{font:inherit;color:inherit;width:100%;padding:11px 10px;border:2px solid #ebc28e;border-radius:14px;user-select:text;-webkit-user-select:text;touch-action:auto}
 #code{max-width:160px;text-transform:uppercase;text-align:center;letter-spacing:.1em}
 #connection,#invalid{font-size:14px;color:#994328;line-height:1.45}
+#connection{overflow-wrap:anywhere;white-space:pre-line;user-select:text;-webkit-user-select:text}
 .seats>div{display:grid;gap:4px;width:46%;background:#fffdf5;padding:12px 0;border-radius:17px;border:2px solid #ebc28e}
 .seats b{font-size:23px}
 .seats span{font-size:14px;color:#896044}
@@ -5841,12 +5842,80 @@ function send(n,data,to=n.peer){
   else return Promise.resolve(n.transmit(data,to)).catch(failed)
  }catch{failed()}
 }
+function leaveRoom(room){
+ try{Promise.resolve(room?.leave()).catch(()=>{})}catch{}
+}
 function closeRoom(){
  const n=session;if(!n)return;
  send(n,{t:'bye'});session=null;
  clearInterval(n.timer);clearInterval(n.background);n.channel?.close();
- try{Promise.resolve(n.room?.leave()).catch(()=>{})}catch{}
+ leaveRoom(n.room);
  resetControls()
+}
+// 0.23.1 uses [send, receive] actions and peer ID callbacks. Keep all mirrors on the same protocol.
+const roomSources=[
+ 'https://esm.run/trystero@0.23.1',
+ 'https://esm.sh/trystero@0.23.1?bundle&target=es2020',
+ 'https://cdn.jsdelivr.net/npm/trystero@0.23.1/+esm'
+];
+async function loadRoomModule(url){
+ let timer;
+ try{
+  return await Promise.race([
+   import(url),
+   new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('下載逾時（8 秒）')),8000)})
+  ])
+ }finally{clearTimeout(timer)}
+}
+function roomError(error){
+ const reason=error?.error??error;
+ if(reason?.message)return (reason.name?reason.name+' · ':'')+reason.message;
+ if(reason&&typeof reason==='object')try{return JSON.stringify(reason)}catch{}
+ return String(reason)
+}
+async function openNetwork(n){
+ const failures=[];
+ for(const url of roomSources){
+  if(n!==session||n.peer)return;
+  const cdn=new URL(url).host;
+  n.status='正在載入 Trystero · '+cdn;
+  showLobby(n);
+  let room,stage='匯入模組';
+  try{
+   const {joinRoom}=await loadRoomModule(url);
+   if(n!==session||n.peer)return;
+   if(typeof joinRoom!=='function')throw Error('缺少 joinRoom');
+   stage='加入房間';
+   if(!window.crypto?.subtle)throw Error('無法使用 Web Crypto，請以 HTTPS 開啟');
+   if(!window.RTCPeerConnection)throw Error('瀏覽器無法使用 WebRTC');
+   room=joinRoom({appId},n.code,{onJoinError:error=>{
+    if(n!==session||n.room!==room||n.peer)return;
+    n.status='Trystero 連線錯誤（'+cdn+'）· '+roomError(error);
+    showLobby(n)
+   }});
+   stage='註冊房間 API';
+   for(const method of ['makeAction','onPeerJoin','onPeerLeave'])
+    if(typeof room?.[method]!=='function')throw Error('缺少 room.'+method);
+   const action=room.makeAction('kitchen');
+   if(!Array.isArray(action)||typeof action[0]!=='function'||typeof action[1]!=='function')
+    throw Error('makeAction 未回傳 [send, receive]');
+   const [transmit,listen]=action;
+   n.transmit=transmit;n.room=room;
+   listen((data,id)=>{if(n.room===room)receive(n,data,id)});
+   room.onPeerLeave(id=>{if(n===session&&n.room===room&&n.peer===id)lost(n)});
+   room.onPeerJoin(id=>{if(n.room===room)send(n,{t:n.host?'invite':'hello'},id)});
+   n.status='等待對方 · Trystero P2P';n.since=performance.now();
+   return
+  }catch(error){
+   if(n!==session)return;
+   n.room=null;n.transmit=null;
+   leaveRoom(room);
+   failures.push(cdn+'（'+stage+'）'+roomError(error).replace(': '+url,''));
+   console.warn('Trystero',url,stage,error)
+  }
+ }
+ n.failed=true;
+ n.status='Trystero 0.23.1 無法啟動\n'+failures.join('\n')
 }
 async function connect(code,host){
  closeRoom();
@@ -5874,21 +5943,7 @@ async function connect(code,host){
    showLobby(n)
   }
  },1000);
- try{
-  const {joinRoom}=await import('https://esm.sh/trystero@0.23.1?bundle');
-  if(n!==session)return;
-  const room=n.room=joinRoom({appId},code,{onJoinError:()=>{
-   if(n===session&&!n.peer){n.status='連線未成功，請檢查網路或改玩單人';showLobby(n)}
-  }});
-  const [transmit,listen]=room.makeAction('kitchen');
-  n.transmit=transmit;
-  listen((data,id)=>receive(n,data,id));
-  room.onPeerJoin(id=>send(n,{t:host?'invite':'hello'},id));
-  room.onPeerLeave(id=>{if(n===session&&n.peer===id)lost(n)});
-  n.status='等待對方 · Trystero P2P'
- }catch{
-  n.failed=true;n.status='Trystero 載入失敗，請檢查網路或改玩單人'
- }
+ await openNetwork(n);
  if(session===n&&!n.playing)showLobby(n)
 }
 function lobbyState(n){
@@ -6063,12 +6118,10 @@ function showLobby(n){
  $('#lobby').hidden=false;$('#entry').hidden=true;$('#waiting').hidden=false;
  setText($('#number'),n.code);
  let info=n.status;
- if(n.peer)info=localPeer(n.peer)?'已連線 · 本機分頁'+(n.failed?'（Trystero 載入失敗）':''):'已連線 · Trystero P2P';
- else if(info!=='房間已滿'){
-  if(n.failed&&n.channel)info+='。同瀏覽器可用分頁加入。';
-  else if(!n.failed&&performance.now()-n.since>15000)
-   info=n.room?'等待對方 · 請確認房號與網路，或改玩單人。':'Trystero 載入逾時，可改玩單人。'
- }
+ if(n.peer)info=localPeer(n.peer)?'已連線 · 本機分頁':'已連線 · Trystero P2P';
+ else if(n.failed&&n.channel)info+='\n同瀏覽器可用分頁加入。';
+ else if(info==='等待對方 · Trystero P2P'&&performance.now()-n.since>15000)
+  info+='\n請確認房號與網路，或改玩單人。';
  setText($('#connection'),info);
  for(const [i,seat] of ['host','guest'].entries()){
   setText($('#'+seat+'Label'),(i?'客人':'房主')+((n.host?0:1)===i?'（你）':''));
