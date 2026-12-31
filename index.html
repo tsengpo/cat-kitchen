@@ -40,6 +40,9 @@ h1 svg{position:absolute;width:.75em;height:.75em;right:-.22em;top:-.48em;transf
 .ticket strong{display:flex;align-items:center;justify-content:center;gap:7px;font-weight:900}
 .ticket svg,#menu svg,#hand svg{height:2.5em;width:2.5em}
 .ticket small{display:block;color:#935b35;font-size:.82em;margin:1px 0 6px}
+.ticket.urgent{background:#fff1df;box-shadow:0 3px #cd5134,0 4px 10px #c1222238}
+.urgent .meter span{color:#bd241b}
+.urgent .meter i{background:#ee3d2b}
 .meter{display:flex;align-items:center;gap:5px;font:800 13px/1 system-ui;font-variant-numeric:tabular-nums}
 .track{height:7px;flex:1;overflow:hidden;background:#edd9bd;border-radius:8px}
 .track i{height:100%;display:block;border-radius:inherit;background:#56b9a1;transform-origin:left}
@@ -54,6 +57,15 @@ h1 svg{position:absolute;width:.75em;height:.75em;right:-.22em;top:-.48em;transf
 #tips{position:absolute;left:50%;bottom:var(--bot);transform:translateX(-50%);display:grid;justify-items:center;gap:12px}
 #tip,#hand{position:static;height:37px;font-size:15px;white-space:nowrap}
 #tip{background:#754125;color:white;border:none;box-shadow:0 3px 7px #884a2333}
+#hud.chase #tip{background:#ba291a;box-shadow:0 0 0 2px white,0 3px 7px #884a2333}
+#hud.chase #tips{justify-content:center}
+#hud.chase .tag:disabled,#hud.chase #hand{opacity:.5;cursor:default}
+#target{position:absolute;z-index:2;transform:translate(-50%,-50%);width:calc(1.63 * var(--unit));aspect-ratio:1;border:2px dashed #e8391b;border-radius:50%;box-shadow:0 0 0 1.5px #fff9df,inset 0 0 0 1.5px #fff9df;pointer-events:none}
+#target b{position:absolute;left:50%;bottom:calc(100% + 6px);transform:translateX(-50%);font:900 clamp(15px,calc(.44 * var(--unit)),22px)/1.2 system-ui;color:white;background:#d5311c;border:2px solid white;border-radius:30px;padding:0 .42em;box-shadow:0 2px 6px #77331254;white-space:nowrap}
+#target b:after{content:"";position:absolute;top:100%;left:calc(50% - 5px);border:5px solid transparent;border-top-color:#d5311c}
+#target.hit{border:4px solid #ffcb34;box-shadow:0 0 0 2px white}
+#target.hit b{background:#16806b}
+#target.hit b:after{display:none}
 #hand svg{height:29px;width:29px}
 #hand{color:#613821;font-size:15px}
 .tag,.work,.mark{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font-size:clamp(11px,calc(var(--unit)*.31),16px)}
@@ -124,6 +136,58 @@ h2{font-size:27px;margin:0 0 15px}#choices{display:flex;gap:9px;margin-bottom:20
 @media(max-width:980px){#pads #meow{width:71px;height:71px;font-size:14px}#calls{bottom:calc(var(--bot) + 111px)}}
 @media(max-height:640px){#calls{bottom:calc(var(--bot) + 87px)}#multi{padding:4px 16px}#cta p{margin:14px 0 5px}}
 @media(max-height:500px){#multi{margin-left:16px}#cta p{display:none}#cta{bottom:max(5%,var(--bot))}}
+/* Round picker */
+#cta{width:min(94%,420px);bottom:max(4%,var(--bot))}
+.duration,.modes,.again{display:flex;align-items:center;justify-content:center;gap:8px}
+.duration{border-radius:21px;padding:6px;background:#fff3d8;border:2px solid white;box-shadow:var(--shade);gap:5px}
+.duration button{flex:1;height:46px;border-radius:14px;white-space:nowrap;font-size:14px;gap:4px;box-shadow:0 2px #dba76a;border:0}
+.duration b{font-size:22px}
+.duration button[aria-pressed=true]{background:#208677;box-shadow:0 2px #145b51,inset 0 2px #61bca9;color:white}
+.modes{margin-top:17px;gap:14px}
+#start{font-size:clamp(19px,min(5.5vw,3.5vh),27px);min-width:8.2em}
+#multi{margin:0;font-size:clamp(15px,4vw,19px);padding:0 15px;height:48px}
+#roomLabel{font-size:14px;margin:0 0 6px}
+#lobby .duration button:disabled{opacity:1;filter:none}
+#lobby .duration{box-shadow:none;background:#f3dcba;border:0}
+#lobby .panel{min-height:0}
+#lobby,#popup{grid-template-rows:minmax(0,1fr)}
+@media(max-height:600px){
+ #cta{bottom:var(--bot);width:min(96%,580px);display:flex;align-items:center;gap:12px;justify-content:center}
+ .modes{margin:0;gap:10px}#start{font-size:17px;min-width:7.7em}#multi{height:42px;font-size:14px;padding:0 10px}
+ #soloTime{flex:1;max-width:310px;padding:4px;gap:3px}
+ #soloTime button{font-size:11px;gap:2px;height:42px}#soloTime b{font-size:17px}
+}
+@media(max-height:600px) and (max-width:539px){#cta{display:grid;gap:12px}#soloTime{width:94vw}}
+@media(max-width:360px){.duration button{font-size:12px;gap:2px}.duration b{font-size:18px}}
+/* Awards */
+#menu.ceremony{width:min(94%,436px);max-height:calc(100% - var(--top) - var(--bot));overflow:auto;padding:20px 15px 26px;touch-action:pan-y;background:radial-gradient(ellipse at top,#fffdf1,#fff2d4 72%);font-variant-numeric:tabular-nums}
+.ceremony *{touch-action:pan-y}
+.ceremony h2{display:inline-block;color:white;background:#d94930;box-shadow:0 4px #a73b25;border-radius:9px;padding:6px 22px;font-size:19px;letter-spacing:.14em;margin:0 0 8px;position:relative}
+.ceremony h2:before,.ceremony h2:after{content:"✦";position:absolute;color:#ed9327;left:-33px;font-size:24px;top:2px}
+.ceremony h2:after{left:auto;right:-33px}
+.ceremony #stars{line-height:1.15;letter-spacing:4px;color:#ffbe21;-webkit-text-stroke:1px #ae6313}
+.total{display:flex;align-items:center;justify-content:center;gap:12px;margin:5px 0}
+.total strong{font:900 38px/1 system-ui;color:#b63c20}
+.summary,.blocked{font-size:14px;color:#825231}
+.honors{display:flex;gap:10px;margin:16px 0 12px}
+.honor{--accent:#157567;--soft:#e2f7ed;flex:1;background:var(--soft);border:2px solid white;box-shadow:0 3px #dab17f;padding:10px 0 12px;border-radius:20px}
+.honor+.honor{--accent:#ac4628;--soft:#ffe2ce}
+.honor>b{font-size:17px;color:var(--accent);letter-spacing:.14em}
+.medal{display:grid;place-items:center;margin:6px auto 11px;position:relative;width:64px;height:64px;border-radius:50%;background:linear-gradient(145deg,#fffdd6,#ffca48);border:4px solid #ffbd30;box-shadow:0 0 0 2px #cd7324,inset 0 0 0 2px #fff4a4,0 4px #b56020}
+.medal:before,.medal:after{content:"";position:absolute;top:75%;left:-9px;width:17px;height:25px;background:var(--accent);transform:rotate(36deg);clip-path:polygon(0 0,100% 0,100% 100%,50% 77%,0 100%)}
+.medal:after{left:auto;right:-9px;transform:rotate(-36deg)}
+#menu .medal svg{width:82%;height:82%}
+.honor h3{font-size:clamp(18px,5vw,22px);margin:0 0 7px;color:var(--accent)}
+.tally{font-size:clamp(12px,3.4vw,15px);line-height:1.65;border-top:1px dashed #99583355;padding-top:6px;margin:0 8px}
+.blocked{margin:0 0 14px}
+.again{gap:14px}
+#menu .again .primary{min-width:7em;font-size:21px}
+@media(max-height:640px),(max-width:360px){
+ #menu.ceremony{padding:11px 8px 20px}.ceremony #stars{font-size:31px}.total strong{font-size:29px}
+ .honors{margin:8px 0}.honor{padding:6px 0}.medal{width:49px;height:49px;margin:5px auto 8px}
+ .blocked{margin-bottom:10px}.honor h3{margin-bottom:4px}.tally{padding-top:4px}
+}
+
 </style>
 </head>
 <body>
@@ -132,8 +196,8 @@ h2{font-size:27px;margin:0 0 15px}#choices{display:flex;gap:9px;margin-bottom:20
 <section id="splash">
 <h1 aria-label="雙貓廚房"><span data-t="雙">雙</span><span data-t="貓">貓</span><span data-t="廚">廚</span><span data-t="房">房</span><svg viewBox="0 0 64 64"><path d="M13 40C-4 36 0 12 16 15C21 0 43 0 48 15C65 13 67 36 51 40V54Q34 61 13 54Z" fill="#fffdf0" stroke="#8c4324" stroke-width="4"/><path d="M14 46Q31 51 50 46M23 47L21 36M40 47L42 36" stroke="#efbc7d" stroke-width="3"/></svg></h1>
 <i class="star s1"></i><i class="star s2"></i><i class="star s3"></i>
-<div id="cta"><button class="primary" id="start"><svg viewBox="0 0 24 24"><path d="M5 4Q5 1 8 3L21 11Q23 12 21 14L8 22Q5 23 5 20Z"/></svg>開始遊戲</button>
-<p>切換兩隻貓，三分鐘內完成更多訂單！</p><button id="multi">雙人連線</button></div>
+<div id="cta"><div class="duration" role="group" aria-label="每局時間" id="soloTime"></div><div class="modes"><button class="primary" id="start"><svg viewBox="0 0 24 24"><path d="M5 4Q5 1 8 3L21 11Q23 12 21 14L8 22Q5 23 5 20Z"/></svg>開始遊戲</button>
+<button id="multi">雙人連線</button></div></div>
 </section>
 <section id="lobby" hidden role="dialog" aria-modal="true" aria-labelledby="lobbyTitle">
  <div class="panel">
@@ -150,6 +214,8 @@ h2{font-size:27px;margin:0 0 15px}#choices{display:flex;gap:9px;margin-bottom:20
    <div class="line">房號 <strong id="number"></strong><button class="flat" id="copy">複製連結</button></div>
    <input id="link" aria-label="邀請連結" readonly hidden>
    <p id="connection" role="status"></p>
+   <div id="roomLabel"></div>
+   <div class="duration" id="roomTime" role="group" aria-labelledby="roomLabel"></div>
    <div class="seats">
     <div><small id="hostLabel"></small><b id="hostName"></b><span id="hostReady"></span></div>
     <div><small id="guestLabel"></small><b id="guestName"></b><span id="guestReady"></span></div>
@@ -163,7 +229,7 @@ h2{font-size:27px;margin:0 0 15px}#choices{display:flex;gap:9px;margin-bottom:20
 <section id="hud" hidden>
 <div id="stats"><div><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="9"/><path d="M12 8v5l3 2M10 1h4"/></svg><b id="time"></b></div><div><svg viewBox="0 0 24 24"><path d="m12 2 3.2 6.2 6.8 1-5 5 1.3 6.9-6.3-3.2-6.3 3.2 1.3-6.9-5-5 6.8-1Z"/></svg><b id="score"></b></div></div>
 <button id="pause" aria-label="暫停"><svg viewBox="0 0 24 24"><path stroke-width="5" d="M8 5v14M16 5v14"/></svg></button>
-<div id="orders"></div><div id="tags"></div>
+<div id="orders"></div><div id="tags"></div><div id="target" hidden><b></b></div>
 <div id="bottom"><div id="joy" aria-label="移動搖桿"><svg viewBox="0 0 100 100"><path d="M50 4l7 9H43ZM50 96l7-9H43ZM4 50l9-7v14ZM96 50l-9-7v14Z"/></svg><div id="knob"><svg viewBox="0 0 24 24"><path d="m5 12 7-7 7 7m-14 6 7-7 7 7"/></svg></div></div>
 <div id="pads"><button id="switch" title="切換角色 (Q)"><svg viewBox="0 0 24 24"><path d="M3 10a9 9 0 0 1 16-4l2 3m0-6v6h-6M21 14a9 9 0 0 1-16 4l-2-3m0 6v-6h6"/></svg>切換</button><button id="meow" hidden><svg viewBox="0 0 24 24"><path d="M3 10V3l6 3h6l6-3v10c0 9-18 9-18 0Z"/><path d="M8 11v1m8-1v1m-5 2h2"/></svg>喵</button><button id="action" title="互動 (空白鍵)"><svg viewBox="0 0 24 24" stroke="none" fill="currentColor"><ellipse cx="4" cy="10" rx="2.4" ry="3.3"/><ellipse cx="20" cy="10" rx="2.4" ry="3.3"/><ellipse cx="9" cy="6" rx="2.4" ry="3.5"/><ellipse cx="15" cy="6" rx="2.4" ry="3.5"/><path d="M5 18C5 15 9 11 12 11S19 15 19 18C19 24 14 21 12 21S5 24 5 18Z"/></svg><span>互動</span></button></div></div>
 <div id="calls" hidden></div><div id="tips"><button id="hand" hidden></button><div id="tip" aria-live="polite"></div></div>
@@ -5369,10 +5435,20 @@ function gait(i){
  return {...gaitSettings[i],speed:0,aim:null,phase:.5,pace:0,lean:0,bank:0,
          sway:0,bounce:0,tail:0,ear:0,impact:0,dustX:0,dustZ:0,offsetX:0,offsetZ:0,lastX:0,lastZ:0}
 }
-function initial(){
- return {mode:'title',time:180,score:0,combo:0,served:0,missed:0,who:1,seq:0,
+// Round length is in seconds throughout the simulation and room protocol.
+const rounds={
+ 60:{pace:.65,waves:[[39]]},
+ 120:{pace:.9,waves:[[95,45]]},
+ 180:{pace:1,waves:[[145,68],[149,96,43]]},
+ 300:{pace:1.05,waves:[[258,190,122,54]]}
+};
+const validDuration=d=>Number.isInteger(d)&&Object.hasOwn(rounds,d);
+let selectedDuration=180;
+function initial(duration=selectedDuration){
+ return {mode:'title',duration,time:duration,blocked:0,awards:null,score:0,combo:0,served:0,missed:0,who:1,seq:0,
+   spawns:[],roach:null,splat:null,warnIn:0,
    cats:[{name:'阿粿',x:1.53,z:4.12,dir:-.21,r:.55,speed:4.56},{name:'粉圓',x:-1.53,z:4.12,dir:.21,r:.792,speed:3.14}]
-    .map((c,i)=>({...c,gait:gait(i),hand:[],job:null,moving:false,path:[],to:null})),
+    .map((c,i)=>({...c,stats:{stomps:0,fires:0,served:0,calls:0},gait:gait(i),hand:[],job:null,moving:false,path:[],to:null})),
    orders:[],clean:3,dirty:0,plates:[],loose:[],heat:{oven:null,stove:null},fire:false,alarm:0,notice:'',noticeTime:0};
 }
 let state=initial(), session=null;
@@ -5381,16 +5457,27 @@ const viewMode=()=>online()&&state.mode==='play'&&actor().picking?'pick':state.m
 const actor=()=>state.cats[state.who],events=[];
 function cue(name){events.push(name)}
 function msg(t,seconds=1.75){state.notice=t;state.noticeTime=seconds}
-function order(kind){let d=dishes[kind];return {id:++state.seq,kind,left:d.ttl,ttl:d.ttl}}
-function begin(){
- state=initial();state.mode='play';state.orders=[0,1,2].map(order);cue('done')
+function order(kind){
+ const ttl=Math.round(dishes[kind].ttl*rounds[state.duration].pace);
+ return {id:++state.seq,kind,left:ttl,ttl}
+}
+function begin(duration=selectedDuration){
+ state=initial(duration);state.mode='play';state.orders=[0,1,2].map(order);
+ // Seconds remaining. Preserve the original three-minute windows and random jitter.
+ const {waves}=rounds[duration];
+ state.spawns=waves[Math.floor(Math.random()*waves.length)].map(t=>t-Math.random()*18);
+ cue('done')
 }
 const dist=(x,z,a,b)=>hypot(a-x,b-z);
 function edge(x,z,a,b,w,d){return hypot(max(0,abs(x-a)-w/2),max(0,abs(z-b)-d/2))}
-function clear(c,x,z){
+function clear(c,x,z,attempt=0){
  if(abs(x)>5.79-c.r||z< -4.055+c.r||z>5.88-c.r)return false;
  for(let ob of obstacles)if(edge(x,z,...ob)<c.r-.00001)return false;
- for(let other of state.cats)if(other!==c&&dist(x,z,other.x,other.z)<other.r+c.r)return false;
+ for(let other of state.cats)if(other!==c&&dist(x,z,other.x,other.z)<other.r+c.r){
+  // Only the final movement attempt counts, never route searches or wall probes.
+  if(attempt&&c===state.cats[0])state.blocked+=attempt;
+  return false
+ }
  return true
 }
 function nearest(c,x=c.x,z=c.z){
@@ -5423,6 +5510,59 @@ function route(c,k){
  c.path.reverse();return true
 }
 function stop(c){c.to=null;c.path=[];c.moving=false;c.gait.speed=0}
+// The host (or solo simulation) owns the entire chase. A live roach is the lock.
+function spawnRoach(){
+ const s=state;
+ const corners=[[-4.91,-3.17],[4.91,-3.17],[-3.51,5],[3.51,5]]
+  .filter(([x,z])=>s.cats.every(c=>dist(c.x,c.z,x,z)>3.6));
+ const [x,z]=corners[Math.floor(Math.random()*corners.length)];
+ s.roach={id:s.spawns.shift(),x,z,dir:Math.atan2(-x,-z),age:0,turn:0};
+ if(s.mode==='pick')s.mode='play';
+ for(const c of s.cats){
+  c.picking=false;
+  if(c.to)stop(c)
+ }
+}
+function roachFloor(x,z){
+ // Stay in the wide part of each aisle so even 粉圓 can reach the centre.
+ return abs(x)<=5 && z>=-3.22 && z<=5.04 && obstacles.every(ob=>edge(x,z,...ob)>=.80)
+}
+function scurry(r,dt){
+ r.age+=dt;r.turn-=dt;
+ let threat=Infinity,away=0;
+ for(const c of state.cats){
+  const d=dist(c.x,c.z,r.x,r.z);
+  if(d<threat){threat=d;away=Math.atan2(r.x-c.x,r.z-c.z)}
+ }
+ const fear=clamp((3.7-threat)/2.5);
+ const speed=(1.95+.72*fear)*(1-.65*smooth(4,10,r.age));
+ const step=speed*dt;
+ if(r.turn<=0||!roachFloor(r.x+sin(r.dir)*step,r.z+cos(r.dir)*step)){
+  // Score short unobstructed runs, favouring escape over a random turn.
+  let best=-Infinity,heading=r.dir;
+  const wander=r.dir+(Math.random()-.5)*2.6;
+  for(let j=0;j<16;j++){
+   const a=j*tau/16,dx=sin(a),dz=cos(a);
+   let free=0;
+   while(free<6&&roachFloor(r.x+dx*(free+1)*.19,r.z+dz*(free+1)*.19))free++;
+   if(!free)continue;
+   const score=free*.36+cos(a-wander)+fear*2.6*cos(a-away)+Math.random()*.52;
+   if(score>best){best=score;heading=a}
+  }
+  r.dir=heading;r.turn=.17+Math.random()*.31
+ }
+ const x=r.x+step*sin(r.dir),z=r.z+step*cos(r.dir);
+ if(roachFloor(x,z)){r.x=x;r.z=z}
+ else r.turn=0
+}
+function stomp(c,manual=false){
+ const s=state,r=s.roach;
+ if(!r||dist(c.x,c.z,r.x,r.z)>c.r+(manual?.61:.12))return;
+ s.splat={x:r.x,z:r.z,dir:r.dir,by:s.cats.indexOf(c),age:0,face:Math.atan2(r.x-c.x,r.z-c.z)};
+ c.stats.stomps++;s.roach=null;s.score+=10;cue('stomp');
+ msg(c.name+(s.splat.by?'肚壓':'爪拍')+'蟑螂 +10',1.2);
+ if(s.spawns.length)s.spawns[0]=min(s.spawns[0],s.time-30)
+}
 function steer(c,angle,dt){
  const limit=c.gait.turn*PI/180*dt;
  const error=Math.atan2(sin(angle-c.dir),cos(angle-c.dir));
@@ -5465,7 +5605,7 @@ function walk(c,x,z,dt){
  }
  if(!d)return;
  const a=d*(auto?x/n:sin(c.dir)),b=d*(auto?z/n:cos(c.dir));
- if(clear(c,c.x+a,c.z+b)){c.x+=a;c.z+=b}
+ if(clear(c,c.x+a,c.z+b,n?dt:0)){c.x+=a;c.z+=b}
  else if(auto){stop(c);msg('請靠近工站再互動');return}
  else{
   w.speed=0;
@@ -5531,7 +5671,7 @@ function finish(c){
   case 'board':item.stage=item.kind?'cut':'ready';break;
   case 'plate':item.stage='dish';state.plates.push(item);break;
   case 'sink':state.dirty--;state.clean++;msg('洗好了！乾淨盤子 × '+state.clean);break;
-  case 'stove':state.fire=false;c.hand=[];msg('火滅了，滅火器已歸位');break
+  case 'stove':c.stats.fires++;state.fire=false;c.hand=[];msg('火滅了，滅火器已歸位');break
  }
  cue('done')
 }
@@ -5542,7 +5682,7 @@ function deliver(c){
   if(i<0){c.hand.unshift(item);break}
   let o=state.orders.splice(i,1)[0];
   total+=dishes[o.kind].points+min(5,state.combo)*10;
-  state.orders.push(order(o.kind));state.combo++;state.served++;state.dirty++;ok++
+  state.orders.push(order(o.kind));state.combo++;state.served++;c.stats.served++;state.dirty++;ok++
  }
  if(ok){state.score+=total;msg('交餐 +'+total+(state.combo>1?'　連擊 × '+state.combo:'　髒盤已回水槽'),2.45);cue('serve')}
  else msg('先到裝盤台拿餐點')
@@ -5617,7 +5757,7 @@ function choose(c,kind){
  if(kind===2)task(c,'food','爬層架',1.6,item);
  else{c.hand.push(item);cue('take')}
 }
-function command(cmd,i=state.who){
+function command(cmd,i=state.who,chasing=!!state.roach){
  let s=state,c=s.cats[i];
  if(online()){
   if(cmd==='start'||cmd==='switch')return;
@@ -5633,6 +5773,7 @@ function command(cmd,i=state.who){
  if(cmd==='pause'&&running(s.mode)){s.mode='pause';return}
  if(s.mode!=='play')return;
  if(cmd==='switch'){stop(c);s.who=1-s.who;s.noticeTime=0;cue('swap');return}
+ if(chasing||s.roach){if(cmd==='act')stomp(c,true);return}
  if(c.job||typeof cmd==='number')return;
  stop(c);s.noticeTime=0;
  if(cmd==='act')interact(c);
@@ -5640,14 +5781,20 @@ function command(cmd,i=state.who){
  else if(Object.prototype.hasOwnProperty.call(stations,cmd))route(c,cmd)
 }
 const running=mode=>mode==='play'||mode==='pick';
+const warningTime=o=>max(10,o.ttl*.25);
 function tick(dt,x,z){
  const s=state;
  s.time=max(0,s.time-dt);s.noticeTime-=dt;
- if(s.time<=1e-7){s.mode='end';s.time=0;cue('end');return}
+ if(s.time<=1e-7){s.mode='end';s.time=0;s.awards=chooseAwards(s);s.roach=s.splat=null;cue('end');return}
+ let urgent=Infinity;
  for(let o of s.orders){
   o.left-=dt;
   if(o.left<1e-7){s.score-=20;s.missed++;s.combo=0;msg('訂單逾時 −20');cue('late');Object.assign(o,order(o.kind))}
+  if(o.left<=warningTime(o))urgent=min(urgent,o.left)
  }
+ // One quiet tick for all warning tickets, even if several expire together.
+ if(urgent===Infinity)s.warnIn=0;
+ else if((s.warnIn-=dt)<=0){cue('warning');s.warnIn=urgent<=5?2:4}
  for(let [k,h] of Object.entries(s.heat)){
   if(!h)continue;
   let prev=h.left;h.left-=dt;if(abs(h.left)<1e-7)h.left=0;
@@ -5656,6 +5803,10 @@ function tick(dt,x,z){
  }
  if(s.fire&&(s.alarm-=dt)<=0){cue('fire');s.alarm=2.4}
  for(let c of s.cats)if(c.job&&(c.job.left-=dt)<=1e-7)finish(c);
+ if(s.splat&&(s.splat.age+=dt)>.72)s.splat=null;
+ // Let an already-started station task finish before locking both cats.
+ if(!s.roach&&s.time>=12&&s.time<=s.spawns[0]&&!s.cats.some(c=>c.job))spawnRoach();
+ if(s.roach)scurry(s.roach,dt);
  for(let i=0;i<2;i++){
   const c=s.cats[i],{x:oldX,z:oldZ,dir}=c;
   if(s.mode==='play'&&!c.picking){
@@ -5663,16 +5814,18 @@ function tick(dt,x,z){
    else if(online())walk(c,session.remote.x,session.remote.z,dt)
   }
   advanceGait(c,i,dt,oldX,oldZ,dir)
+  if(s.roach)stomp(c)
  }
 }
 function update(dt,input){
+ const chasing=!!state.roach;
  if(online()){
   if(!session.host)return guestFrame(session,input);
   const r=session.remote;
   if(performance.now()-r.at>600)r.x=r.z=0;
-  for(const cmd of r.commands.splice(0))command(cmd,1-state.who)
+  for(const cmd of r.commands.splice(0))command(cmd,1-state.who,chasing)
  }
- for(let cmd of input.commands)command(cmd);
+ for(let cmd of input.commands)command(cmd,state.who,chasing);
  while(dt>1e-8&&running(state.mode)){let step=min(dt,1/60);tick(step,input.x,input.z);dt-=step}
  if(online())broadcastState(session)
 }
@@ -5764,12 +5917,12 @@ function kitchenMusic(ctx,out){
 }
 function sfx(type){
  if(muted||!audioCtx)return;
- const tones={take:[520,720],swap:[420,602],done:[660,880],serve:[523,659,784,1046],late:[260,185],fire:[930,580,930,580],end:[784,659,523]}[type];
- let len=type==='take'?.055:type==='fire'?.16:.104;
+ const tones={take:[520,720],swap:[420,602],done:[660,880],serve:[523,659,784,1046],late:[260,185],fire:[930,580,930,580],end:[784,659,523],warning:[980],stomp:[205,95]}[type];
+ let len=type==='take'||type==='warning'?.055:type==='fire'?.16:.104;
  tones.forEach((f,i)=>{
    const o=audioCtx.createOscillator(),gain=audioCtx.createGain(),t=audioCtx.currentTime+i*len;
-   o.type=type==='fire'?'triangle':'sine';o.frequency.setValueAtTime(f,t);o.frequency.linearRampToValueAtTime(f*1.05,t+len);
-   gain.gain.setValueAtTime(.0001,t);gain.gain.exponentialRampToValueAtTime(.092,t+.009);
+   o.type=type==='fire'||type==='stomp'?'triangle':'sine';o.frequency.setValueAtTime(f,t);o.frequency.linearRampToValueAtTime(f*(type==='stomp'?.34:1.05),t+len);
+   gain.gain.setValueAtTime(.0001,t);gain.gain.exponentialRampToValueAtTime(type==='warning'?.022:.092,t+.009);
    gain.gain.exponentialRampToValueAtTime(.0001,t+len+.035);
    o.connect(gain).connect(master);o.start(t);o.stop(t+len+.04)
  })
@@ -5919,7 +6072,7 @@ async function openNetwork(n){
 }
 async function connect(code,host){
  closeRoom();
- const n=session={code,host,hostCat:1,peer:null,playing:false,ready:[false,false],revision:0,
+ const n=session={code,host,hostCat:1,duration:host?selectedDuration:null,peer:null,playing:false,ready:[false,false],revision:0,
   remote:emptyControls(),frames:[],status:'正在載入 Trystero…',since:performance.now(),lastSeen:0,
   id:'tab:'+crypto.getRandomValues(new Uint32Array(3)).join('-')};
  resetControls();$('#link').hidden=true;$('#splash').inert=true;
@@ -5947,8 +6100,8 @@ async function connect(code,host){
  if(session===n&&!n.playing)showLobby(n)
 }
 function lobbyState(n){
- const {hostCat,ready,revision}=n;
- send(n,{t:'lobby',hostCat,ready,revision});showLobby(n)
+ const {hostCat,ready,revision,duration}=n;
+ send(n,{t:'lobby',hostCat,ready,revision,duration});showLobby(n)
 }
 const legalCommand=c=>Number.isInteger(c)&&c>=0&&c<3||typeof c==='string'&&
  (['act','drop','pause','resume'].includes(c)||Object.prototype.hasOwnProperty.call(stations,c));
@@ -5959,6 +6112,8 @@ function receive(n,m,id){
   if(n.playing)return;
   n.peer=id;n.lastSeen=performance.now();lobbyState(n);return
  }
+ if(!n.host&&m.t==='lobby'&&(!validDuration(m.duration)||!Number.isInteger(m.revision)||
+    (n.peer&&m.revision<n.revision)))return;
  if(!n.host&&!n.peer){
   if(m.t==='invite')return send(n,{t:'hello'},id);
   if(m.t==='full'){n.status='房間已滿';showLobby(n);return}
@@ -5970,25 +6125,29 @@ function receive(n,m,id){
  if(m.t==='bye')return lost(n);
  if(m.t==='ping')return;
  if(!n.playing){
-  if(n.host&&m.t==='ready'&&m.revision===n.revision){
+  if(n.host&&m.t==='ready'&&m.revision===n.revision&&m.duration===n.duration){
    n.ready[1]=m.value===true;lobbyState(n)
   }
   if(!n.host&&m.t==='lobby'&&[0,1].includes(m.hostCat)&&Array.isArray(m.ready)){
-   n.hostCat=m.hostCat;n.ready=m.ready.map(Boolean);n.revision=m.revision;showLobby(n)
+   n.hostCat=m.hostCat;n.duration=m.duration;n.ready=m.ready.map(Boolean);n.revision=m.revision;showLobby(n)
   }
  }
  if(!n.host&&m.t==='state')return acceptFrame(n,m);
  if(!n.playing)return;
- if(m.t==='call'&&Number.isInteger(m.i)&&m.i>=0&&m.i<4)bubble(1-state.who,m.i);
+ if(m.t==='call'&&Number.isInteger(m.i)&&m.i>=0&&m.i<4)recordCall(1-state.who,m.i);
  if(n.host&&m.t==='input'&&Number.isFinite(m.x)&&Number.isFinite(m.z)&&Array.isArray(m.commands)){
   const r=n.remote;
   r.x=clamp(m.x,-2,2);r.z=clamp(m.z,-2,2);r.at=performance.now();
-  for(const cmd of m.commands.slice(0,12))if(legalCommand(cmd)&&r.commands.length<24)r.commands.push(cmd)
+  for(const cmd of m.commands.slice(0,12)){
+   // A delayed stomp must never become an interaction at a nearby station.
+   if(m.chase!==state.roach?.id&&cmd!=='pause'&&cmd!=='resume')continue;
+   if(legalCommand(cmd)&&r.commands.length<24)r.commands.push(cmd)
+  }
  }
 }
 function startShared(n){
  if(!n||n!==session||!n.host||!n.peer||n.playing||!n.ready.every(Boolean))return;
- begin();state.who=n.hostCat;enterKitchen(n)
+ begin(n.duration);state.who=n.hostCat;enterKitchen(n)
 }
 function enterKitchen(n){
  n.playing=true;resetControls();last=0;
@@ -6021,7 +6180,13 @@ function validSnapshot(s){
  const item=a=>a&&(a.stage==='ext'||kind(a.kind)&&['raw','cut','ready','dish'].includes(a.stage));
  const work=w=>w&&typeof w.label==='string'&&finite(w.left)&&finite(w.total)&&w.total>0;
  const station=k=>typeof k==='string'&&Object.prototype.hasOwnProperty.call(stations,k);
+ const bug=r=>r&&[r.x,r.z,r.age,r.dir].every(finite)&&r.age>=0;
  return s&&['play','pause','end'].includes(s.mode)&&finite(s.time)&&finite(s.score)&&
+  validDuration(s.duration)&&finite(s.blocked)&&s.blocked>=0&&
+  (s.mode==='end'?Array.isArray(s.awards)&&s.awards.length===2&&s.awards.every(k=>Object.hasOwn(honors,k)):s.awards===null)&&
+  Array.isArray(s.spawns)&&s.spawns.length<=4&&s.spawns.every(finite)&&finite(s.warnIn)&&
+  (s.roach===null||bug(s.roach)&&finite(s.roach.turn)&&finite(s.roach.id))&&
+  (s.splat===null||bug(s.splat)&&finite(s.splat.face)&&[0,1].includes(s.splat.by))&&
   [s.served,s.missed,s.combo,s.seq,s.dirty,s.clean].every(Number.isInteger)&&
   s.clean>=0&&s.clean<=3&&s.dirty>=0&&s.dirty<=3&&typeof s.notice==='string'&&
   Array.isArray(s.orders)&&s.orders.length===3&&s.orders.every(o=>o&&kind(o.kind)&&finite(o.left)&&finite(o.ttl))&&
@@ -6030,13 +6195,14 @@ function validSnapshot(s){
   s.heat&&typeof s.heat==='object'&&Object.entries(s.heat).every(([k,h])=>
    ['stove','oven'].includes(k)&&(!h||work(h)&&kind(h.kind)))&&
   Array.isArray(s.cats)&&s.cats.length===2&&s.cats.every(c=>c&&
+   c.stats&&['stomps','fires','served','calls'].every(k=>Number.isSafeInteger(c.stats[k])&&c.stats[k]>=0)&&
    [c.x,c.z,c.dir,c.r,c.speed,c.gait?.phase,c.gait?.scale].every(finite)&&
    (!c.to||station(c.to))&&Array.isArray(c.hand)&&c.hand.every(item)&&
    (!c.job||work(c.job)&&station(c.job.k)&&(c.job.k!=='board'||c.hand.length)&&
     (!['board','plate','food'].includes(c.job.k)||item(c.job.item))))
 }
 function acceptFrame(n,m){
- if(!Number.isFinite(m.at)||m.at<=n.latest?.at||!validSnapshot(m.s))return;
+ if(!Number.isFinite(m.at)||m.at<=n.latest?.at||!validSnapshot(m.s)||m.s.duration!==n.duration)return;
  const s=m.s;
  s.who=1-n.hostCat;
  // JSON serialization loses the reference shared by the board job and hand.
@@ -6046,13 +6212,13 @@ function acceptFrame(n,m){
  n.frames.push(n.latest);
  if(n.frames.length>8)n.frames.shift();
  if(!document.hidden&&Array.isArray(m.sounds))for(const e of m.sounds.slice(0,8))
-  if(['take','swap','done','serve','late','fire','end'].includes(e))cue(e)
+  if(['take','swap','done','serve','late','fire','end','warning','stomp'].includes(e))cue(e)
 }
 function guestFrame(n,controls){
  const now=performance.now(),{x,z}=controls,commands=controls.commands.filter(legalCommand);
  if(commands.length||x!==n.x||z!==n.z||now-n.inputAt>160){
   n.x=x;n.z=z;n.inputAt=now;
-  send(n,{t:'input',x,z,commands})
+  send(n,{t:'input',x,z,commands,chase:state.roach?.id})
  }
  const frames=n.frames,lastFrame=n.latest;
  if(!lastFrame||session!==n)return;
@@ -6068,6 +6234,10 @@ function guestFrame(n,controls){
  state=lastFrame.s;
  if(!b||state.mode!=='play')return;
  const f=clamp((n.cursor-a.at)/(b.at-a.at));
+ const uBug=a.s.roach,vBug=b.s.roach;
+ if(state.roach&&uBug?.id===state.roach.id&&vBug?.id===state.roach.id){
+  state={...state,roach:{...state.roach,x:mix(uBug.x,vBug.x,f),z:mix(uBug.z,vBug.z,f)}}
+ }
  state={...state,cats:state.cats.map((c,i)=>{
   const u=a.s.cats[i],v=b.s.cats[i],dir=v.dir-u.dir;
   const gait={...u.gait};
@@ -6080,6 +6250,7 @@ function guestFrame(n,controls){
 function lost(n){
  if(n!==session)return;
  if(!n.playing){
+  if(!n.host)n.duration=null;
   n.peer=null;n.ready=[false,false];n.revision++;n.since=performance.now();
   n.status='對方已離開，等待重新加入';showLobby(n);return
  }
@@ -6114,9 +6285,32 @@ function openRooms(){
 function leaveLobby(){
  closeRoom();clearInvite();$('#splash').inert=false;$('#lobby').hidden=true;$('#start').focus()
 }
+function displayDuration(group,value,readOnly=false){
+ for(const b of group.children){
+  b.disabled=readOnly;
+  b.setAttribute('aria-pressed',String(+b.value===value))
+ }
+}
+for(const group of [$('#soloTime'),$('#roomTime')]){
+ for(const seconds of Object.keys(rounds)){
+  const b=create('button','',group);
+  b.value=seconds;b.innerHTML='<b>'+seconds/60+'</b> 分鐘';
+  b.onclick=()=>{
+   if(group.id==='soloTime'){
+    selectedDuration=+seconds;displayDuration(group,selectedDuration);return
+   }
+   const n=session;
+   if(!n?.host||n.playing||n.duration===+seconds)return;
+   n.duration=+seconds;n.ready=[false,false];n.revision++;lobbyState(n)
+  }
+ }
+}
+displayDuration($('#soloTime'),selectedDuration);
 function showLobby(n){
  $('#lobby').hidden=false;$('#entry').hidden=true;$('#waiting').hidden=false;
  setText($('#number'),n.code);
+ displayDuration($('#roomTime'),n.duration,!n.host);
+ setText($('#roomLabel'),n.host?'每局時間 · 更改後需重新準備':n.duration?'房主設定 · 每局 '+n.duration/60+' 分鐘':'等待房主設定時間');
  let info=n.status;
  if(n.peer)info=localPeer(n.peer)?'已連線 · 本機分頁':'已連線 · Trystero P2P';
  else if(n.failed&&n.channel)info+='\n同瀏覽器可用分頁加入。';
@@ -6166,11 +6360,16 @@ $('#ready').onclick=()=>{
  audioOn();
  const n=session;if(!n?.peer||n.playing)return;
  if(n.host){n.ready[0]=!n.ready[0];lobbyState(n)}
- else send(n,{t:'ready',value:!n.ready[1],revision:n.revision})
+ else send(n,{t:'ready',value:!n.ready[1],revision:n.revision,duration:n.duration})
 };
 $('#launch').onclick=()=>{audioOn();startShared(session)};
 const calls=['好了！','擋路！','救火！','快一點！'];
 const bubbles=[0,1].map(()=>{const el=create('div','bubble',$('#tags'));el.hidden=true;return el});
+function recordCall(i,j){
+ if(state.mode!=='play')return;
+ if(session.host)state.cats[i].stats.calls++;
+ bubble(i,j)
+}
 function bubble(i,j){
  const el=bubbles[i];setText(el,calls[j]);el.hidden=false;
  clearTimeout(el.timer);el.timer=setTimeout(()=>el.hidden=true,2300)
@@ -6181,9 +6380,57 @@ calls.forEach((call,i)=>{
  el.onclick=()=>{
   $('#calls').hidden=true;
   if(!online())return;
-  bubble(state.who,i);send(session,{t:'call',i})
+  recordCall(state.who,i);send(session,{t:'call',i})
  }
 });
+// Compare positive leaders only. Weights reflect the relative frequency of each action.
+// Ties in a category are joint leads. Stable priority resolves equal weighted scores.
+function chooseAwards(s){
+ return s.cats.map(({stats},i)=>{
+  const other=s.cats[1-i].stats;
+  let winner=s.missed?'late':'perfect',best=s.missed?0:2;
+  if(s.missed>=Math.ceil(s.duration/60))best=1;
+  const consider=(key,weight)=>{
+   if(weight>best){best=weight;winner=key}
+  };
+  if(i===1&&s.blocked+1e-7>=3)consider('block',s.blocked);
+  for(const [key,weight] of [['fires',3],['stomps',2],['served',1],['calls',.5]]){
+   if(stats[key]>0&&stats[key]>=other[key])consider(key,stats[key]*weight)
+  }
+  return winner
+ })
+}
+const honors={
+ stomps:['蟑螂殺手','<path d="M19 12 14 5m15 7 5-7M14 19l-6-3m6 10H6m9 7-7 5m26-19 6-3m-6 10h8m-9 7 7 5"/><rect x="14" y="10" width="20" height="31" rx="10" fill="#aa6339"/><path d="M15 20h18m-9 0v20"/><path stroke="#e54121" stroke-width="5" d="M9 40 39 8"/>'],
+ block:['堵路之王','<path fill="#fff" d="M12 18h5v23h-5zm19 0h5v23h-5z"/><rect x="5" y="12" width="38" height="16" rx="3" fill="#fff"/><path fill="#f6683b" stroke="none" d="M7 23l7-10h7l-10 14H7zm11 4 10-14h7L25 27zm14 0 9-13v10l-2 3z"/>'],
+ fires:['救火英雄','<path fill="#fa6336" d="M24 43C5 43 5 24 15 16l3 6Q26 14 22 4q11 4 12 19l4-6q11 26-14 26Z"/><path fill="#fff3a3" d="M24 42q-12-1 1-18 13 17-1 18Z"/>'],
+ served:['交餐王','<path fill="#fff" d="M7 30a17 17 0 0 1 34 0Z"/><path fill="#ee8d39" d="M4 30h40l-5 6H9Z"/><circle cx="24" cy="10" r="3" fill="#ee8d39"/><path stroke="#62bfb7" stroke-width="3" d="M14 25q1-4 6-6"/>'],
+ calls:['吵架王','<path fill="#ff7951" d="M12 25h8l4 14h-8Z"/><path fill="#fff" d="M6 17h11l17-9v27l-17-8H6Z"/><path fill="#f87c4b" d="M6 17h11v10H6Z"/><path d="M39 16l3-3m-3 9h5m-5 6 3 3"/>'],
+ perfect:['完美廚師','<path fill="#fff" d="M12 28C0 27 4 10 15 14 16 3 32 3 33 14 45 10 47 27 36 28v11H12Z"/><path d="M13 33h22m-11-6v-6m-5 6-2-5m12 5 2-5"/>'],
+ late:['逾時大王','<circle cx="24" cy="26" r="16" fill="#fff"/><path d="M24 5v5m-4-5h8m-4 11v10l8 4M9 10l3 3m27-3-3 3"/><path stroke="#ec572e" d="M24 26v-9"/>']
+};
+function medal(key){
+ return '<div class="medal"><svg aria-hidden="true" viewBox="0 0 48 48">'+honors[key][1]+'</svg></div>'
+}
+function starCount(s){
+ return 1+Number(s.score*180>=400*s.duration)+Number(s.score*180>=850*s.duration)
+}
+function ceremony(s){
+ const stars=starCount(s);
+ const cards=s.cats.map(({stats:a},i)=>{
+  const key=s.awards[i];
+  return '<section class="honor"><b>'+(i?'粉圓':'阿粿')+'</b>'+medal(key)+
+   '<h3>'+honors[key][0]+'</h3><div class="tally">交餐 '+a.served+'　滅火 '+a.fires+
+   '<br>踩蟑 '+a.stomps+'　喊話 '+a.calls+'</div></section>'
+ }).join('');
+ return '<h2>雙貓頒獎典禮</h2><div id="stars" aria-label="'+stars+' 星">'+'★'.repeat(stars)+'☆'.repeat(3-stars)+'</div>'+
+  '<div class="total">今日得分 <strong>'+s.score+'</strong></div>'+
+  '<div class="summary">'+s.duration/60+' 分鐘　交餐 '+s.served+' 道　逾時 '+s.missed+' 單</div>'+
+  '<div class="honors">'+cards+'</div><div class="blocked">粉圓堵住阿粿 '+s.blocked.toFixed(1)+' 秒</div>'+
+  (online()?'<button class="primary" data-cmd="home">回首頁</button>':
+   '<div class="again"><button class="flat" data-cmd="home">回首頁</button><button class="primary" data-cmd="start">再玩一局</button></div>')
+}
+
 function modal(){
  $('#calls').hidden=true;
  const mode=viewMode();
@@ -6191,14 +6438,13 @@ function modal(){
  if($('#popup').hidden)return;
  keys.clear();release();
  let html;
+ $('#menu').classList.toggle('ceremony',mode==='end');
  if(mode==='lost'){
   html='<h2>隊友已離線</h2><p>本局已暫停，訂單和分數都保留了。</p><button class="primary" data-cmd="resume">單人繼續</button>'
  }else if(mode==='pick'){
   html='<h2>拿什麼食材？</h2><div id="choices">'+dishes.map((d,i)=>'<button data-cmd="'+i+'">'+icons[i]+d.food+'<small>'+(i===2?'高層・阿粿限定':'下層')+'</small></button>').join('')+'</div><button class="flat" data-cmd="resume">取消</button>'
  }else if(mode==='end'){
-  let stars=1+Number(state.score>=400)+Number(state.score>=850);
-  html='<div id="stars">'+'★'.repeat(stars)+'☆'.repeat(3-stars)+'</div><h2>今日得分　'+state.score+'</h2><p>送出 '+state.served+' 道料理　逾時 '+state.missed+' 單</p>'+
-   (online()?'<button class="primary" data-cmd="home">回首頁</button>':'<button class="primary" data-cmd="start">再玩一局</button>')
+  html=ceremony(state)
  }else if(online()){
   html='<h2>雙人暫停</h2><p>你是'+(state.who?'粉圓':'阿粿')+'，按喵可以喊話。<br>任一人都可以繼續遊戲。</p><button class="primary" data-cmd="resume">繼續遊戲</button><br><br><button class="flat" data-cmd="leave">離開連線，單人繼續</button>'
  }else html='<h2>休息一下</h2><p>點工站自動前往，或用搖桿走近再互動。<br>點手中物品就能放下。</p><p>方向鍵移動　空白鍵互動　Q 切換</p><button class="primary" data-cmd="resume">繼續遊戲</button><br><br><button class="flat" data-cmd="start">重新開始</button>';
@@ -6225,6 +6471,7 @@ function stageLabel(item){
  return {raw:dishes[item.kind]?.food,cut:item.kind===1?'雞肉排':'蝦仁',ready:'待裝盤',dish:'餐點',ext:'滅火器'}[item.stage]
 }
 function verb(c,k){
+ if(state.roach)return state.who?'肚壓':'爪拍';
  let it=c.hand[0];if(c.job)return c.job.label;
  if(picked(c)>=0)return '拾取';
  if(!k)return it?'放下':'互動';
@@ -6233,6 +6480,7 @@ function verb(c,k){
 }
 function hint(c,it,goal){
  const s=state,name=stations[goal][0];
+ if(s.roach)return '先踩蟑螂！走過去或靠近按'+(s.who?'肚壓':'爪拍');
  if(c.job)return c.job.label+'中…';
  if(s.noticeTime>0)return s.notice;
  if(s.fire){
@@ -6246,16 +6494,45 @@ function hint(c,it,goal){
  if(goal==='plate'&&!it)return '點裝盤台端餐';
  return goal==='food'?'點食材櫃或用搖桿移動':'下一站　'+name
 }
+function shakeTicket(el,o){
+ const span=warningTime(o),elapsed=span-o.left;
+ const urgent=running(state.mode)&&elapsed>=0;
+ el.classList.toggle('urgent',urgent);
+ if(!urgent){
+  el.style.transform=el.style.borderColor='';
+  return
+ }
+ // Integrate frequency over game time for continuous 3 → 9 Hz motion.
+ const p=clamp(elapsed/span),phase=tau*elapsed*(3+3*p)+o.kind*2;
+ const dx=(1+2*p)*sin(phase),dy=(.45+p)*cos(phase*1.5);
+ el.style.transform='translate('+dx+'px,'+dy+'px) rotate('+dx*.45+'deg)';
+ el.style.borderColor='rgba(224,27,20,'+(.73+.27*cos(tau*elapsed*1.6))+')'
+}
+function chaseHud(s){
+ const target=$('#target'),r=s.roach||s.splat,locked=!!s.roach;
+ $('#hud').classList.toggle('chase',locked);$('#hand').disabled=locked;
+ target.hidden=!r;
+ if(!r)return;
+ locate(target,r.x,.1,r.z);
+ target.classList.toggle('hit',!locked);
+ const pop=locked?0:clamp(r.age/.72);
+ target.style.transform=locked?'':'translate(-50%,-50%) scale('+(1+pop*.5)+')';
+ target.style.opacity=String(1-smooth(.55,1,pop));
+ target.firstChild.style.marginBottom=(locked?2+2*sin(10*r.age):pop*14)+'px';
+ setText(target.firstChild,locked?'!':'+10')
+}
 function hud(){
  let s=state,c=actor(),n=nearest(c),goal=next(c),t=Math.ceil(s.time);
+ chaseHud(s);
  setText($('#score'),s.score);setText($('#time'),Math.floor(t/60)+':'+String(t%60).padStart(2,'0'));
  for(let [i,o] of s.orders.entries()){
   let el=tickets[i],d=dishes[o.kind];put(el.firstChild,icons[o.kind]+d.name);
   setText(el.children[1],d.steps);setText(el.querySelector('span'),Math.ceil(o.left)+'s');
-  let b=el.querySelector('i');b.style.transform='scaleX('+o.left/o.ttl+')';b.style.background=o.left<=12?'#f75b41':''
+  el.querySelector('i').style.transform='scaleX('+o.left/o.ttl+')';shakeTicket(el,o)
  }
  for(let [k,[name,x,z,w,d]] of Object.entries(stations)){
   const el=tags[k],bar=bars[k],h=s.heat[k],job=s.cats.find(a=>a.job?.k===k)?.job;
+  el.disabled=!!s.roach;
   el.className='tag'+(s.fire&&k==='stove'?' fire':k===n?' near':k===goal?' goal':'');
   setText(el,name+(k==='sink'&&s.dirty?' ×'+s.dirty:k==='plate'?' · '+s.clean:''));
   let ty=k==='ext'?.23:.77,tz=z+d/2;
@@ -6264,6 +6541,7 @@ function hud(){
   if(k==='oven')tz=1.52;
   if(k==='ext')tz=2.79;
   locate(el,x,ty,tz);
+  el.hidden=!!s.roach&&abs(x-s.roach.x)<1.7&&abs((tz-s.roach.z)*sin(pitch)-ty*cos(pitch))<.91;
   let work=job||h;
   bar.hidden=!work&&!(k==='stove'&&s.fire)&&!(k==='plate'&&s.plates.length);
   if(!bar.hidden){
@@ -6275,7 +6553,7 @@ function hud(){
  }
  let it=c.hand[0];
  setText($('#tip'),hint(c,it,goal));$('#hand').hidden=!it;
- if(it)put($('#hand'),c.hand.map(a=>icons[a.kind]||'').join('')+stageLabel(it)+(c.hand.length===2?' ×2':'')+' ↓');
+ if(it)put($('#hand'),c.hand.map(a=>icons[a.kind]||'').join('')+stageLabel(it)+(c.hand.length===2?' ×2':'')+(s.roach?'':' ↓'));
  setText($('#action span'),verb(c,n))
 }
 // At kitchen scale, sample the same fur surfaces on a coarser grid.
@@ -6298,6 +6576,52 @@ function gameFur(){
 let last=0;
 // Pool the small moving kitchen objects. Copies share geometry and material.
 const models={},props=[];
+let bugModel;
+function buildRoach(){
+ const root=group(room),shell=group(root),legs=[],dark=0x2f160f;
+ ball(shell,0,.139,-.065,.255,.135,.432,dark);
+ ball(shell,0,.14,.331,.17,.117,.17,dark);
+ for(const side of [-1,1]){
+  ball(shell,.102*side,.195,-.1,.114,.093,.347,0x804124);
+  ball(shell,.11*side,.201,.409,.041,.045,.047,0x170d09);
+  cord(shell,dark,.021,[.08*side,.16,.41],[.16*side,.22,.6],[.4*side,.18,.83]);
+  for(let j=-1;j<=1;j++){
+   const pivot=group(root,.165*side,.11,j*.19);
+   cord(pivot,dark,.027,[0,0,0],[side*.175,.06,j*.11],[side*.32,-.074,j*.22-.066]);
+   legs.push({pivot,phase:side*(j?-1:1)})
+  }
+ }
+ ball(shell,0,.192,.226,.21,.117,.16,0x542614);
+ bake(shell);
+ return {root,legs}
+}
+function paintRoach(s){
+ const r=s.roach||s.splat;
+ if(!r){if(bugModel)bugModel.root.visible=false;return}
+ const {root,legs}=bugModel??=buildRoach();
+ const flat=s.splat?smooth(.05,.19,r.age):0,fade=s.splat?smooth(.43,.65,r.age):0;
+ root.visible=true;root.position.set(r.x,.024,r.z);root.rotation.y=r.dir;
+ root.scale.set(1+.8*flat,.99-.9*flat,1+.24*flat).multiplyScalar(1-fade);
+ for(const {pivot,phase} of legs)pivot.rotation.y=s.splat?0:phase*.36*sin(r.age*52)
+}
+function stompPose(m,c,hit){
+ const t=hit.age,slam=smooth(.04,.17,t)*(1-smooth(.19,.46,t));
+ const windup=sin(PI*clamp(t/.16));
+ const angle=hit.face-c.dir;
+ m.root.rotation.y+=Math.atan2(sin(angle),cos(angle))*smooth(0,.08,t)*(1-smooth(.2,.43,t));
+ if(m.fat){
+  m.root.position.y+=.27*windup;
+  m.torso.rotation.x+=.68*slam;
+  m.torso.scale.set(1+.17*slam,1-.38*slam,1+.21*slam);
+  m.breath.set(.22*slam,-.28*slam,.63*slam);
+  for(const {arm} of m.arms)arm.rotation.x-=1.3*slam
+ }else{
+  m.torso.rotation.x+=.64*slam;
+  m.torso.position.y-=.91*slam;
+  m.torso.rotation.z-=.22*slam;
+  m.arms[1].arm.rotation.x+=-1.95*windup+.29*slam
+ }
+}
 function buildProps(){
  function add(id,build){
   const p=new T.Group();build(p);models[id]=bake(p)
@@ -6334,9 +6658,10 @@ function show(id,x,y,z,scale){
  m.visible=true;m.position.set(x,y,z);m.scale.setScalar(scale);return m
 }
 function paint(){
- const t=180-state.time;
+ const t=state.duration-state.time;
  for(let obj of props)obj.visible=false;
  const s=state;
+ paintRoach(s);
  if(!s.cats.some(c=>c.hand[0]?.stage==='ext'))show('ext',5.15,1.25,1.74,.88);
  for(let j=0;j<s.clean;j++)show('plate',1.65,1.24+j*.1,.58,.78);
  for(let j=0;j<s.dirty;j++)show('plate',3.65,1.42+j*.1,-4.75,.78);
@@ -6375,12 +6700,14 @@ function paint(){
     for(let {arm} of m.arms)arm.rotation.x=-1.1
    })
   }
+  if(s.splat?.by===i&&s.splat.age<.46)stompPose(m,c,s.splat);
   const balloon=bubbles[i];
   if(!balloon.hidden){
    locate(balloon,c.x,2.4,c.z);
    balloon.style.left=clamp(width*.5+c.x*unit,49,width-49)+'px'
   }
-  markers[i].hidden=i!==s.who;
+  const bug=s.roach||s.splat;
+  markers[i].hidden=i!==s.who||!!bug&&dist(c.x,c.z+c.r+.19,bug.x,bug.z)<1.54;
   if(i===s.who){
    show('ring',c.x,.014,c.z,c.r+.12);
    locate(markers[i],c.x,0,c.z+c.r+.19);setText(markers[i],c.name)
