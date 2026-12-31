@@ -5714,11 +5714,11 @@ function interact(c,k){
  else if(k==='sink'){
   if(it)return msg('點手中物品放下，再洗碗');
   if(!state.dirty)return msg('沒有髒盤子');
-  task(c,k,'洗碗',2)
+  task(c,k,'洗碗',c===state.cats[1]?1.6:2)
  }else if(k==='board'){
   if(it?.stage!=='raw')return msg(it?'下一站　'+stations[next(c)][0]:'先到食材櫃拿食材');
   let press=it.kind===1&&c===state.cats[1];
-  task(c,k,press?'肚壓肉排':dishes[it.kind].task,press?2.25:c===state.cats[1]?1.9:1.15,it)
+  task(c,k,press?'肚壓肉排':dishes[it.kind].task,press?.9:c===state.cats[1]?1:1.15,it)
  }else if(k==='ext'){
   if(it?.stage==='ext')return drop(c);
   if(it)return msg('點手中物品放下，再拿滅火器');
@@ -5727,7 +5727,7 @@ function interact(c,k){
  }else if(k==='oven'||k==='stove'){
   if(k==='stove'&&state.fire){
    if(it?.stage!=='ext')return msg('拿滅火器到爐前救火！');
-   return task(c,k,'滅火',1.2)
+   return task(c,k,'滅火',c===state.cats[1]?.9:1.2)
   }
   let h=state.heat[k];
   if(h){
@@ -5742,7 +5742,7 @@ function interact(c,k){
  }else if(k==='plate'){
   if(it?.stage==='ready'){
    if(!state.clean)return msg('沒盤子了！先放下食物，再去洗碗');
-   state.clean--;task(c,k,'裝盤',1.15,c.hand.pop())
+   state.clean--;task(c,k,'裝盤',c===state.cats[1]?.9:1.15,c.hand.pop())
   }else if(state.plates.length&&canHold(c,state.plates[0])){
    c.hand.push(state.plates.shift());cue('take');
    if(c===state.cats[0]&&c.hand.length===1&&state.plates.length)msg('阿粿可以再拿一盤')
