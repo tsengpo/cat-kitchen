@@ -5738,7 +5738,7 @@ function interact(c,k){
  let [,x,z]=stations[k];c.gait.aim=Math.atan2(x-c.x,z-c.z);
  if(state.cats.some(a=>a.job?.k===k))return msg('另一隻貓正在使用');
  if(k==='food'){
-  if(!it){if(online())c.picking=true;else state.mode='pick'}
+  if(!it){if(online())c.picking=true;else if(c!==actor())choose(c,c.aiKind??state.menu[0]);else state.mode='pick'}
   else if(it.stage==='dish'||it.stage==='ext')msg('請先送餐或放下物品');
   else{c.hand.pop();cue('take');msg('已退回食材')}
  }else if(k==='serve')deliver(c);
@@ -5813,6 +5813,61 @@ function command(cmd,i=state.who,chasing=!!state.roach){
  else if(Object.prototype.hasOwnProperty.call(stations,cmd))route(c,cmd)
 }
 const running=mode=>mode==='play'||mode==='pick';
+// Solo mode: the other cat is AI-driven. It uses the same route/interact
+// systems as the player, picks the most urgent order not already in
+// progress, and handles fire, roach, plates and dishes on its own.
+let aiWait=0;const aiVec={x:0,z:0};
+function aiThink(dt){
+ aiVec.x=aiVec.z=0;
+ const s=state,c=s.cats[1-s.who],me=s.cats[s.who],ai=1-s.who;
+ if(s.roach){stop(c);aiVec.x=s.roach.x-c.x;aiVec.z=s.roach.z-c.z;return}
+ if(c.job||c.to)return;
+ if((aiWait-=dt)>0)return;
+ const go=k=>{
+  if(me.job?.k===k){aiWait=.6;return}
+  if(nearest(c)===k){interact(c,k);aiWait=.45;return}
+  if(!route(c,k))aiWait=1.1;
+ };
+ const it=c.hand[0];
+ if(s.fire){
+  if(it?.stage==='ext')return go('stove');
+  if(me.hand[0]?.stage==='ext')return;
+  if(it){drop(c);aiWait=.4;return}
+  return go('ext');
+ }
+ if(it?.stage==='ext')return go('ext');
+ if(it?.stage==='dish'){
+  if(ai===0&&c.hand.length===1&&s.plates.length)return go('plate');
+  return go('serve');
+ }
+ if(it?.stage==='ready'){
+  if(s.clean)return go('plate');
+  drop(c);aiWait=.4;return;
+ }
+ if(it?.stage==='cut'){
+  const k=dishes[it.kind].heat;
+  if(s.heat[k]){aiWait=.8;return}
+  return go(k);
+ }
+ if(it?.stage==='raw'){
+  if(it.kind===6&&ai===0){drop(c);aiWait=.4;return}
+  return go('board');
+ }
+ // Empty hands: serve finished plates, take cooked food, wash, then cook.
+ if(s.plates.length)return go('plate');
+ for(const k of ['oven','stove'])if(s.heat[k]&&s.heat[k].left<=0)return go(k);
+ if(!s.clean&&s.dirty)return go('sink');
+ const busy=new Set();
+ for(const a of [me.hand[0],me.job?.item,...s.plates,...s.loose.map(l=>l.item)])
+  if(a&&a.kind!==undefined)busy.add(a.kind);
+ for(const h of Object.values(s.heat))if(h)busy.add(h.kind);
+ const orders=[...s.orders].sort((a,b)=>a.left-b.left);
+ const pick=orders.find(o=>!busy.has(o.kind)&&(o.kind!==6||ai===1)&&(o.kind!==2||ai===0))
+   ||orders.find(o=>(o.kind!==6||ai===1)&&(o.kind!==2||ai===0));
+ if(pick){c.aiKind=pick.kind;return go('food')}
+ if(s.dirty)return go('sink');
+ aiWait=.8;
+}
 const warningTime=o=>max(10,o.ttl*.25);
 function tick(dt,x,z){
  const s=state;
@@ -5839,11 +5894,13 @@ function tick(dt,x,z){
  // Let an already-started station task finish before locking both cats.
  if(!s.roach&&s.time>=12&&s.time<=s.spawns[0]&&!s.cats.some(c=>c.job))spawnRoach();
  if(s.roach)scurry(s.roach,dt);
+ if(!online()&&s.mode==='play')aiThink(dt);
  for(let i=0;i<2;i++){
   const c=s.cats[i],{x:oldX,z:oldZ,dir}=c;
   if(s.mode==='play'&&!c.picking){
    if(i===s.who)walk(c,x,z,dt);
-   else if(online())walk(c,session.remote.x,session.remote.z,dt)
+   else if(online())walk(c,session.remote.x,session.remote.z,dt);
+   else walk(c,aiVec.x,aiVec.z,dt)
   }
   advanceGait(c,i,dt,oldX,oldZ,dir)
   if(s.roach)stomp(c)
@@ -6139,7 +6196,7 @@ function lobbyState(n){
  const {hostCat,ready,revision,duration}=n;
  send(n,{t:'lobby',hostCat,ready,revision,duration});showLobby(n)
 }
-const legalCommand=c=>Number.isInteger(c)&&c>=0&&c<3||typeof c==='string'&&
+const legalCommand=c=>Number.isInteger(c)&&c>=0&&c<dishes.length||typeof c==='string'&&
  (['act','drop','pause','resume'].includes(c)||Object.prototype.hasOwnProperty.call(stations,c));
 function receive(n,m,id){
  if(session!==n||!m||typeof m!=='object')return;
