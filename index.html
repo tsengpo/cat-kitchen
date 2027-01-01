@@ -197,7 +197,7 @@ h2{font-size:27px;margin:0 0 15px}#choices{display:flex;gap:9px;margin-bottom:20
 <body>
 <main>
 <canvas aria-label="雙貓廚房 3D 場景"></canvas>
-<section id="splash"><div style="position:absolute;top:max(14px,env(safe-area-inset-top));left:max(14px,env(safe-area-inset-left));background:#754125;color:#fff9e9;font-size:15px;font-weight:900;padding:5px 14px;border-radius:99px;border:2px solid #fff9e9;box-shadow:0 3px 7px #884a2333;z-index:3">v2.07</div>
+<section id="splash"><div style="position:absolute;top:max(14px,env(safe-area-inset-top));left:max(14px,env(safe-area-inset-left));background:#754125;color:#fff9e9;font-size:15px;font-weight:900;padding:5px 14px;border-radius:99px;border:2px solid #fff9e9;box-shadow:0 3px 7px #884a2333;z-index:3">v2.09</div>
 <h1 aria-label="雙貓廚房"><span data-t="雙">雙</span><span data-t="貓">貓</span><span data-t="廚">廚</span><span data-t="房">房</span><svg viewBox="0 0 64 64"><path d="M13 40C-4 36 0 12 16 15C21 0 43 0 48 15C65 13 67 36 51 40V54Q34 61 13 54Z" fill="#fffdf0" stroke="#8c4324" stroke-width="4"/><path d="M14 46Q31 51 50 46M23 47L21 36M40 47L42 36" stroke="#efbc7d" stroke-width="3"/></svg></h1>
 <i class="star s1"></i><i class="star s2"></i><i class="star s3"></i>
 <div id="cta"><div class="duration" role="group" aria-label="每局時間" id="soloTime"></div><div class="modes"><button class="primary" id="start"><svg viewBox="0 0 24 24"><path d="M5 4Q5 1 8 3L21 11Q23 12 21 14L8 22Q5 23 5 20Z"/></svg>開始遊戲</button>
@@ -5400,11 +5400,10 @@ function kitchen(){
  pot(p,5.147,1.519,-.087,.634,red);
  for(let i of [-1,1])round(p,5.147+i*.39,1.429,.71,.12,.08,steel);
  box(p,-5.05,.037,4.93,1.324,.088,1.257,wood);
- plant(p,-5.05,.062,4.93,1.25,cream);
- box(p,5.08,.711,1.959,.822,1.21,.485,cream);
- round(p,5.05,.62,4.93,.58,1.24,0x8a97a5);
- round(p,5.05,1.28,4.93,.62,.1,0x5d6b78);
- box(p,5.05,.85,4.38,.54,.38,.06,0xfff3d8);
+ box(p,5.05,.037,4.93,1.324,.088,1.257,wood);
+ round(p,-5.05,.62,4.93,.58,1.24,0x8a97a5);
+ round(p,-5.05,1.28,4.93,.62,.1,0x5d6b78);
+ box(p,-5.05,.85,4.38,.54,.38,.06,0xfff3d8);
  bake(p);
  for(let [x,z,w,d,a] of [[0,.85,9.18,4.59,.35],[0,-4.19,21,3.7,.34],[-5,.23,3,8,.3],[5,.23,3,8,.3],[-5,4.88,3,2,.46],[5,4.88,3,2,.46]])shadow(room,x,z,w,d,a)
 }
@@ -5462,7 +5461,7 @@ const dishes=[
 const stations={
  food:['食材櫃',-4,-4.91,3.82,1.73],serve:['送餐窗口',0,-4.91,3.85,1.73],sink:['水槽',4,-4.91,3.82,1.73],
  board:['砧板',-1.25,.78,2.5,2.1],plate:['裝盤台',1.25,.78,2.5,2.1],
- oven:['烤箱',-5.14,.06,1.4,4.26],stove:['爐子',5.14,-.49,1.4,2.97],ext:['滅火器',5.14,1.67,1.4,1.25],trash:['垃圾桶',5.05,4.93,1.32,1.26]
+ oven:['烤箱',-5.14,.06,1.4,4.26],stove:['爐子',5.14,-.49,1.4,2.97],ext:['滅火器',5.05,4.93,1.32,1.26],trash:['垃圾桶',-5.05,4.93,1.32,1.26]
 };
 const obstacles=[[0,.78,5,2.1],[-5.14,.06,1.4,4.26],[5.14,.06,1.4,4.26],[-5.05,4.93,1.32,1.26],[5.05,4.93,1.32,1.26]];
 // World units, seconds, degrees per second and distance per alternating paw.
@@ -6104,8 +6103,38 @@ function send(n,data,to=n.peer){
  const failed=()=>{if(data.t!=='bye'&&session===n&&to===n.peer)lost(n)};
  try{
   if(localPeer(to))n.channel.postMessage({from:n.id,to,data});
+  else if(n.ws&&n.ws.readyState===1)n.ws.send(JSON.stringify(data));
   else return Promise.resolve(n.transmit(data,to)).catch(failed)
  }catch{failed()}
+}
+const relayUrl='wss://cat-kitchen-relay.tsengpo.workers.dev/room/';
+function openRelay(n){
+ return new Promise(resolve=>{
+  let settled=false;
+  const done=ok=>{if(!settled){settled=true;resolve(ok)}};
+  let ws;
+  try{ws=new WebSocket(relayUrl+encodeURIComponent(n.code)+'?role='+(n.host?'host':'guest'))}
+  catch{return done(false)}
+  n.ws=ws;
+  const timer=setTimeout(()=>{try{ws.close()}catch{};done(false)},5000);
+  ws.onopen=()=>{clearTimeout(timer);n.status='等待對方 · 中繼站';showLobby(n);done(true)};
+  ws.onerror=()=>{clearTimeout(timer);done(false)};
+  ws.onclose=()=>{
+   clearTimeout(timer);
+   if(n!==session)return;
+   if(n.peer==='relay')lost(n);
+   else if(!settled)done(false)
+  };
+  ws.onmessage=e=>{
+   let m;try{m=JSON.parse(e.data)}catch{return}
+   if(m.t==='peer'){
+    if(m.on)send(n,{t:n.host?'invite':'hello'},'relay');
+    else if(n.peer==='relay')lost(n);
+    return
+   }
+   receive(n,m,'relay')
+  }
+ })
 }
 function sendFast(n,data){
  if(n!==session||!n.fast||n.fast.readyState!=='open')return false;
@@ -6118,7 +6147,7 @@ function closeRoom(){
  const n=session;if(!n)return;
  send(n,{t:'bye'});session=null;
  clearInterval(n.timer);clearInterval(n.background);n.channel?.close();
- leaveRoom(n.room);
+ leaveRoom(n.room);try{n.ws?.close()}catch{}
  resetControls()
 }
 // 0.23.1 uses [send, receive] actions and peer ID callbacks. Keep all mirrors on the same protocol.
@@ -6200,7 +6229,7 @@ async function openNetwork(n){
 async function connect(code,host){
  closeRoom();
  const n=session={code,host,hostCat:1,duration:host?selectedDuration:null,peer:null,playing:false,ready:[false,false],revision:0,
-  remote:emptyControls(),frames:[],status:'正在載入 Trystero…',since:performance.now(),lastSeen:0,
+  remote:emptyControls(),frames:[],status:'正在連接中繼站…',since:performance.now(),lastSeen:0,
   id:'tab:'+crypto.getRandomValues(new Uint32Array(3)).join('-')};
  resetControls();$('#link').hidden=true;$('#splash').inert=true;
  showLobby(n);
@@ -6223,7 +6252,9 @@ async function connect(code,host){
    showLobby(n)
   }
  },1000);
- await openNetwork(n);
+ const relayOk=await openRelay(n);
+ if(session!==n)return;
+ if(!relayOk){n.ws=null;await openNetwork(n)}
  if(session===n&&!n.playing)showLobby(n)
 }
 function lobbyState(n){
@@ -6803,7 +6834,7 @@ function paint(){
  for(let obj of props)obj.visible=false;
  const s=state;
  paintRoach(s);
- if(!s.cats.some(c=>c.hand[0]?.stage==='ext'))show('ext',5.15,1.25,1.74,.88);
+ if(!s.cats.some(c=>c.hand[0]?.stage==='ext'))show('ext',5.05,.15,4.93,1.15);
  for(let j=0;j<s.clean;j++)show('plate',1.65,1.24+j*.1,.58,.78);
  for(let j=0;j<s.dirty;j++)show('plate',3.65,1.42+j*.1,-4.75,.78);
  s.plates.forEach((it,j)=>show('dish'+it.kind,.74+j*.71,1.24,1.22,.65));
