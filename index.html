@@ -56,7 +56,7 @@ h1 svg{position:absolute;width:.75em;height:.75em;right:-.22em;top:-.48em;transf
 #action svg{width:2em;height:2em}
 #tips{position:absolute;left:0;right:0;bottom:var(--bot);display:grid;justify-items:center;gap:12px;pointer-events:none}
 #hand{position:static;height:37px;font-size:15px;white-space:nowrap}
-#tip{position:fixed;top:calc(var(--top) + 112px);left:50%;transform:translateX(-50%);height:37px;font-size:15px;white-space:nowrap;z-index:6;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
+#tip{position:fixed;top:calc(var(--top) + 118px);left:50%;transform:translateX(-50%);height:37px;font-size:15px;white-space:nowrap;z-index:6;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
 #tip{background:#754125;color:white;border:none;box-shadow:0 3px 7px #884a2333}
 #hud.chase #tip{background:#ba291a;box-shadow:0 0 0 2px white,0 3px 7px #884a2333}
 #hud.chase #tips{justify-content:center}
@@ -69,6 +69,8 @@ h1 svg{position:absolute;width:.75em;height:.75em;right:-.22em;top:-.48em;transf
 #target.hit b:after{display:none}
 #hand svg{height:29px;width:29px}
 #hand{color:#613821;font-size:15px}
+.intent{position:absolute;transform:translate(-50%,-100%);display:flex;align-items:center;gap:4px;background:#fffdf6;border:2px solid #754125;border-radius:99px;padding:2px 9px 2px 4px;font-size:12px;font-weight:900;color:#613821;box-shadow:0 3px 7px #884a2333;white-space:nowrap;pointer-events:none;z-index:3}
+.intent svg{width:26px;height:26px}
 .tag,.work,.mark{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font-size:clamp(11px,calc(var(--unit)*.31),16px)}
 button.tag:before{content:"";position:absolute;inset:-6px -2px}
 button.tag{padding:.16em .65em .22em;box-shadow:0 2px #8f552e80,0 3px 6px #68310926;border:1.5px solid white;gap:4px}
@@ -99,6 +101,7 @@ h2{font-size:27px;margin:0 0 15px}#choices{display:flex;gap:9px;margin-bottom:20
 #sound{width:39px;height:39px;right:14px;top:max(13px,env(safe-area-inset-top))}
 }
 @media(max-aspect-ratio:3/4){#splash{--size:16.3vw}h1{top:22%}.s1{top:20%}.s2,.s3{top:26%}#cta{bottom:max(9%,env(safe-area-inset-bottom))}}
+@media(orientation:portrait){#tip{top:calc(var(--top) + 138px)}}
 @media(max-height:640px){:root{--top:6px;--bot:9px}#joy,#pads{zoom:.8}#tips{bottom:calc(var(--bot) + 100px)}}
 @media(max-height:500px){#orders{top:6px;width:47%}.ticket{font-size:10px}.ticket small{display:none}#stats{flex-direction:column;align-items:start}#tips{bottom:6px}#tip,#hand{font-size:11px}#joy,#pads{zoom:.7}#cta{bottom:3%}.primary{font-size:18px}#cta p{font-size:12px;margin-top:15px}}
 #action svg{fill:currentColor;stroke:none}
@@ -194,7 +197,7 @@ h2{font-size:27px;margin:0 0 15px}#choices{display:flex;gap:9px;margin-bottom:20
 <body>
 <main>
 <canvas aria-label="雙貓廚房 3D 場景"></canvas>
-<section id="splash"><div style="position:absolute;top:max(14px,env(safe-area-inset-top));left:max(14px,env(safe-area-inset-left));background:#754125;color:#fff9e9;font-size:15px;font-weight:900;padding:5px 14px;border-radius:99px;border:2px solid #fff9e9;box-shadow:0 3px 7px #884a2333;z-index:3">v2.05</div>
+<section id="splash"><div style="position:absolute;top:max(14px,env(safe-area-inset-top));left:max(14px,env(safe-area-inset-left));background:#754125;color:#fff9e9;font-size:15px;font-weight:900;padding:5px 14px;border-radius:99px;border:2px solid #fff9e9;box-shadow:0 3px 7px #884a2333;z-index:3">v2.06</div>
 <h1 aria-label="雙貓廚房"><span data-t="雙">雙</span><span data-t="貓">貓</span><span data-t="廚">廚</span><span data-t="房">房</span><svg viewBox="0 0 64 64"><path d="M13 40C-4 36 0 12 16 15C21 0 43 0 48 15C65 13 67 36 51 40V54Q34 61 13 54Z" fill="#fffdf0" stroke="#8c4324" stroke-width="4"/><path d="M14 46Q31 51 50 46M23 47L21 36M40 47L42 36" stroke="#efbc7d" stroke-width="3"/></svg></h1>
 <i class="star s1"></i><i class="star s2"></i><i class="star s3"></i>
 <div id="cta"><div class="duration" role="group" aria-label="每局時間" id="soloTime"></div><div class="modes"><button class="primary" id="start"><svg viewBox="0 0 24 24"><path d="M5 4Q5 1 8 3L21 11Q23 12 21 14L8 22Q5 23 5 20Z"/></svg>開始遊戲</button>
@@ -5314,7 +5317,7 @@ function framing(start){
   pitch=.275;
   cats.forEach((c,i)=>{c.root.scale.setScalar(1);c.root.position.set(i?1.18:-1.18,0,0);c.root.rotation.y=i?-.144:.144;pose(c,0);c.head.rotation.x=-.15});
  }else{
-  const top=$('#orders').getBoundingClientRect().bottom+11;
+  const top=$('#orders').getBoundingClientRect().bottom+58;
   const bot=height<=500?height-46:width<=680?$('#tips').getBoundingClientRect().top-6:height-100;
   pitch=.90;unit=max(10,min((bot-top)/12.14,width/12.75));
   centerY=(top+bot)/2+unit*.75;
@@ -6599,6 +6602,7 @@ for(let i=0;i<3;i++){
  tickets.push(el)
 }
 for(let i=0;i<2;i++)markers.push(create('div','mark',$('#tags')));
+const intents=[0,1].map(()=>create('div','intent',$('#tags')));
 function locate(el,x,y,z){
  el.style.left=(width*.5+x*unit)+'px';el.style.top=(centerY+(z*sin(pitch)-y*cos(pitch))*unit)+'px'
 }
@@ -6842,6 +6846,14 @@ function paint(){
    balloon.style.left=clamp(width*.5+c.x*unit,49,width-49)+'px'
   }
   const bug=s.roach||s.splat;
+  const intent=intents[i],held=c.hand[0];
+  let html='';
+  if(job)html=(job.item?icons[job.item.kind]:'')+job.label;
+  else if(held?.stage==='ext')html='🧯→爐子';
+  else if(held)html=icons[held.kind]+'→'+stations[next(c)][0];
+  else if(c.to)html='→'+stations[c.to][0];
+  intent.hidden=!html||!balloon.hidden;
+  if(html){put(intent,html);locate(intent,c.x,2.85,c.z)}
   markers[i].hidden=i!==s.who||!!bug&&dist(c.x,c.z+c.r+.19,bug.x,bug.z)<1.54;
   if(i===s.who){
    show('ring',c.x,.014,c.z,c.r+.12);
