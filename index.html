@@ -5405,6 +5405,27 @@ function chicken(p,x,y,z,s){
  box(q,.171,.213,-.131,.145,.14,.487,milk).rotation.y=-.793;
  for(let k of [-1,1])ball(q,.318+.059*k,.204,-.294+.051*k,.098,.107,.098,milk)
 }
+function fish(p,x,y,z,s){
+ let q=group(p,x,y,z);q.scale.setScalar(s);
+ ball(q,-.08,.16,0,.42,.13,.2,sky);
+ ball(q,.38,.18,0,.16,.2,.05,steel).rotation.z=.5;
+ ball(q,-.38,.2,.13,.035,.035,.02,pine)
+}
+function dumpling(p,x,y,z,s){
+ let q=group(p,x,y,z);q.scale.setScalar(s);
+ for(let k=-1;k<=1;k++)ball(q,k*.3,.14,(k%2)*.12,.19,.14,.15,cream)
+}
+function meatball(p,x,y,z,s){
+ let q=group(p,x,y,z);q.scale.setScalar(s);
+ for(let k=-1;k<=1;k++)ball(q,k*.28,.17,(k%2)*.14,.2,.18,.2,k?toast:0x8a3f16);
+ ball(q,0,.36,0,.16,.12,.16,herb)
+}
+function salad(p,x,y,z,s){
+ let q=group(p,x,y,z);q.scale.setScalar(s);
+ round(q,0,.14,0,.42,.26,sky,.3);
+ for(let i=0;i<6;i++){let a=i*1.05;ball(q,.22*cos(a),.32,.22*sin(a),.15,.11,.15,i%2?herb:lime)}
+ ball(q,0,.38,0,.13,.1,.13,red)
+}
 function extinguisher(p,x,y,z,s){
  let q=group(p,x,y,z);q.scale.setScalar(s);
  round(q,0,.475,0,.277,.97,red);ball(q,0,.957,0,.262,.19,.262,red);
@@ -5417,8 +5438,12 @@ function extinguisher(p,x,y,z,s){
 // The simulation is JSON-serializable. Controls enqueue intentions only.
 const dishes=[
  {name:'鮪魚罐罐套餐',food:'鮪魚罐',task:'開罐',steps:'開罐 → 裝盤',ttl:64,points:100},
- {name:'雞肉凍乾',food:'雞肉',task:'切肉',steps:'切肉 → 烘烤 → 裝盤',ttl:88,points:160},
- {name:'蝦蝦蒸蛋',food:'鮮蝦',task:'剝蝦',steps:'剝蝦 → 蒸煮 → 裝盤',ttl:104,points:180}
+ {name:'雞肉凍乾',food:'雞肉',task:'切肉',cutName:'雞肉排',heat:'oven',steps:'切肉 → 烘烤 → 裝盤',ttl:88,points:160},
+ {name:'蝦蝦蒸蛋',food:'鮮蝦',task:'剝蝦',cutName:'蝦仁',heat:'stove',steps:'剝蝦 → 蒸煮 → 裝盤',ttl:104,points:180},
+ {name:'烤魚排',food:'鮮魚',task:'刮鱗',cutName:'魚排',heat:'oven',steps:'刮鱗 → 烘烤 → 裝盤',ttl:92,points:170},
+ {name:'蒸餃',food:'餃子料',task:'包餃',cutName:'生餃',heat:'stove',steps:'包餃 → 蒸煮 → 裝盤',ttl:84,points:150},
+ {name:'貓草沙拉',food:'貓草',task:'切菜',steps:'切菜 → 裝盤',ttl:52,points:80},
+ {name:'牛肉丸',food:'牛絞肉',task:'肚壓丸子',cutName:'生丸子',heat:'oven',steps:'肚壓丸子 → 烘烤 → 裝盤',ttl:88,points:180}
 ];
 const stations={
  food:['食材櫃',-4,-4.91,3.82,1.73],serve:['送餐窗口',0,-4.91,3.85,1.73],sink:['水槽',4,-4.91,3.82,1.73],
@@ -5449,7 +5474,7 @@ function initial(duration=selectedDuration){
    spawns:[],roach:null,splat:null,warnIn:0,
    cats:[{name:'阿粿',x:1.53,z:4.12,dir:-.21,r:.55,speed:4.56},{name:'粉圓',x:-1.53,z:4.12,dir:.21,r:.792,speed:3.14}]
     .map((c,i)=>({...c,stats:{stomps:0,fires:0,served:0,calls:0},gait:gait(i),hand:[],job:null,moving:false,path:[],to:null})),
-   orders:[],clean:3,dirty:0,plates:[],loose:[],heat:{oven:null,stove:null},fire:false,alarm:0,notice:'',noticeTime:0};
+   orders:[],menu:[0,1,2,3],clean:3,dirty:0,plates:[],loose:[],heat:{oven:null,stove:null},fire:false,alarm:0,notice:'',noticeTime:0};
 }
 let state=initial(), session=null;
 const online=()=>!!session?.playing;
@@ -5461,8 +5486,14 @@ function order(kind){
  const ttl=Math.round(dishes[kind].ttl*rounds[state.duration].pace);
  return {id:++state.seq,kind,left:ttl,ttl}
 }
+const menuKind=()=>state.menu[Math.floor(Math.random()*state.menu.length)];
 function begin(duration=selectedDuration){
- state=initial(duration);state.mode='play';state.orders=[0,1,2].map(order);
+ state=initial(duration);state.mode='play';
+ // 每局隨機抽 4 道當本局菜單，避免單調；訂單只出菜單內的菜。
+ state.menu=[0,1,2,3,4,5,6].sort(()=>Math.random()-.5).slice(0,4);
+ const first=[...state.menu].sort(()=>Math.random()-.5).slice(0,3);
+ state.orders=first.map(order);
+ msg('本局菜單：'+state.menu.map(k=>dishes[k].name).join('、'),3.5);
  // Seconds remaining. Preserve the original three-minute windows and random jitter.
  const {waves}=rounds[duration];
  state.spawns=waves[Math.floor(Math.random()*waves.length)].map(t=>t-Math.random()*18);
@@ -5668,7 +5699,7 @@ function finish(c){
  let {k,item}=c.job;c.job=null;
  switch(k){
   case 'food':c.hand.push(item);break;
-  case 'board':item.stage=item.kind?'cut':'ready';break;
+  case 'board':item.stage=dishes[item.kind].heat?'cut':'ready';break;
   case 'plate':item.stage='dish';state.plates.push(item);break;
   case 'sink':state.dirty--;state.clean++;msg('洗好了！乾淨盤子 × '+state.clean);break;
   case 'stove':c.stats.fires++;state.fire=false;c.hand=[];msg('火滅了，滅火器已歸位');break
@@ -5682,7 +5713,7 @@ function deliver(c){
   if(i<0){c.hand.unshift(item);break}
   let o=state.orders.splice(i,1)[0];
   total+=dishes[o.kind].points+min(5,state.combo)*10;
-  state.orders.push(order(o.kind));state.combo++;state.served++;c.stats.served++;state.dirty++;ok++
+  state.orders.push(order(menuKind()));state.combo++;state.served++;c.stats.served++;state.dirty++;ok++
  }
  if(ok){state.score+=total;msg('交餐 +'+total+(state.combo>1?'　連擊 × '+state.combo:'　髒盤已回水槽'),2.45);cue('serve')}
  else msg('先到裝盤台拿餐點')
@@ -5696,7 +5727,7 @@ function next(c){
   if(!state.clean&&state.dirty)return 'sink';
   return ['oven','stove'].find(k=>state.heat[k])||'food'
  }
- return {raw:'board',cut:it.kind===1?'oven':'stove',ready:'plate',dish:'serve',ext:'stove'}[it.stage]
+ return {raw:'board',cut:dishes[it.kind].heat,ready:'plate',dish:'serve',ext:'stove'}[it.stage]
 }
 function interact(c,k){
  if(c.job)return;
@@ -5717,8 +5748,9 @@ function interact(c,k){
   task(c,k,'洗碗',c===state.cats[1]?1.6:2)
  }else if(k==='board'){
   if(it?.stage!=='raw')return msg(it?'下一站　'+stations[next(c)][0]:'先到食材櫃拿食材');
-  let press=it.kind===1&&c===state.cats[1];
-  task(c,k,press?'肚壓肉排':dishes[it.kind].task,press?.9:c===state.cats[1]?1:1.15,it)
+  if(it.kind===6&&c!==state.cats[1])return msg(online()?'牛肉丸只有粉圓壓得動':'牛肉丸只有粉圓壓得動，按切換',2.5);
+  let press=(it.kind===1||it.kind===6)&&c===state.cats[1];
+  task(c,k,press?(it.kind===6?'肚壓丸子':'肚壓肉排'):dishes[it.kind].task,press?.9:c===state.cats[1]?1:1.15,it)
  }else if(k==='ext'){
   if(it?.stage==='ext')return drop(c);
   if(it)return msg('點手中物品放下，再拿滅火器');
@@ -5738,7 +5770,7 @@ function interact(c,k){
    let sec=k==='oven'?5:4;
    state.heat[k]={kind:it.kind,label:k==='oven'?'烘烤':'蒸煮',left:sec,total:sec};
    c.hand=[];cue('take')
-  }else msg(k==='oven'?'先在砧板處理雞肉':'先在砧板剝蝦')
+  }else msg('先在砧板加工食材')
  }else if(k==='plate'){
   if(it?.stage==='ready'){
    if(!state.clean)return msg('沒盤子了！先放下食物，再去洗碗');
@@ -5789,7 +5821,7 @@ function tick(dt,x,z){
  let urgent=Infinity;
  for(let o of s.orders){
   o.left-=dt;
-  if(o.left<1e-7){s.score-=20;s.missed++;s.combo=0;msg('訂單逾時 −20');cue('late');Object.assign(o,order(o.kind))}
+  if(o.left<1e-7){s.score-=20;s.missed++;s.combo=0;msg('訂單逾時 −20');cue('late');Object.assign(o,order(menuKind()))}
   if(o.left<=warningTime(o))urgent=min(urgent,o.left)
  }
  // One quiet tick for all warning tickets, even if several expire together.
@@ -5832,7 +5864,11 @@ function update(dt,input){
 const icons=[
  '<ellipse cx="25" cy="38" rx="20" ry="6" fill="#f3b95f" stroke="none"/><path fill="#52c5cc" d="M6 14h36v20c0 10-36 10-36 0Z"/><ellipse fill="#ffe4b3" cx="24" cy="14" rx="18" ry="8"/><ellipse fill="#ff8b71" cx="24" cy="15" rx="13" ry="5"/><path fill="white" d="M15 30q10-10 18 0-8 9-18 0l-4 3v-7Z"/><path d="M28 30h.1M6 35q18 8 36 0"/>',
  '<ellipse cx="23" cy="37" rx="21" ry="7" fill="#98ddd8"/><path fill="#fff" d="m29 20 6-7c-5-7 4-11 6-5 7 0 6 9 0 8l-8 8Z"/><path fill="#f39a34" d="M6 27c3-9 13-15 20-12 11 4 11 16 2 20C13 42 3 36 6 27Z"/><path stroke="#a7531f" d="m13 22 4 4m2-8 5 5"/><path fill="#ffcf6b" d="m24 33 8-5 6 5-2 8-9 1Z"/>',
- '<path fill="#ef7044" d="M5 24h38q-2 19-19 19T5 24Z"/><ellipse fill="#ffdf65" cx="24" cy="24" rx="19" ry="9"/><path fill="#ff8962" d="M16 23c-6-8 0-16 9-15q14 1 9 14c-2 4-12 6-11 2q12-9-1-8l-1 6-6 5-6-6Z"/><path d="M29 10l-4 6m4 2 5-2m-5 4 4 3"/><path d="m13 27 3 1m17 0 3-2" stroke="#499541" stroke-width="3"/>'
+ '<path fill="#ef7044" d="M5 24h38q-2 19-19 19T5 24Z"/><ellipse fill="#ffdf65" cx="24" cy="24" rx="19" ry="9"/><path fill="#ff8962" d="M16 23c-6-8 0-16 9-15q14 1 9 14c-2 4-12 6-11 2q12-9-1-8l-1 6-6 5-6-6Z"/><path d="M29 10l-4 6m4 2 5-2m-5 4 4 3"/><path d="m13 27 3 1m17 0 3-2" stroke="#499541" stroke-width="3"/>',
+ '<ellipse cx="24" cy="39" rx="20" ry="6" fill="#98ddd8"/><path fill="#f39a34" d="M5 27q12-13 27-8l11-7-2 12 2 12-11-7q-15 5-27-2Z"/><circle cx="15" cy="24" r="2.4" fill="#743e23" stroke="none"/><path d="M22 20q5 7 0 14M30 19q5 8 0 16"/>',
+ '<ellipse cx="24" cy="39" rx="20" ry="6" fill="#f3b95f"/><path fill="#fff4d9" d="M6 33q2-13 18-13t18 13q-18 6-36 0Z"/><path d="M12 24q3-4 6 0t6 0 6 0 6 0" fill="none"/>',
+ '<path fill="#52c5cc" d="M5 24h38q-3 18-19 18T5 24Z"/><path fill="#6db331" d="M12 24q-4-12 6-14 2 8 6 10 2-10 10-11 1 8 4 11 6-4 8 4Z"/><circle cx="18" cy="22" r="4" fill="#ef7044"/><circle cx="31" cy="20" r="4" fill="#ffdf65"/>',
+ '<ellipse cx="24" cy="40" rx="20" ry="6" fill="#98ddd8"/><circle cx="16" cy="28" r="10" fill="#a7531f"/><circle cx="32" cy="28" r="10" fill="#8a3f16"/><circle cx="24" cy="18" r="10" fill="#c06a2e"/><path d="M18 14q6-4 12 0" stroke="#6db331" stroke-width="3" fill="none"/>'
 ].map(body=>'<svg viewBox="0 0 48 48" style="stroke:#743e23;stroke-width:2">'+body+'</svg>');
 const setText=(el,t)=>{if(el.textContent!==String(t))el.textContent=t};
 const put=(el,html)=>{if(el._last!==html){el.innerHTML=html;el._last=html}};
@@ -6175,7 +6211,7 @@ function broadcastState(n){
 }
 // Keep malformed room messages out of the renderer and solo takeover state.
 function validSnapshot(s){
- const finite=Number.isFinite,kind=i=>Number.isInteger(i)&&i>=0&&i<3;
+ const finite=Number.isFinite,kind=i=>Number.isInteger(i)&&i>=0&&i<dishes.length;
  const item=a=>a&&(a.stage==='ext'||kind(a.kind)&&['raw','cut','ready','dish'].includes(a.stage));
  const work=w=>w&&typeof w.label==='string'&&finite(w.left)&&finite(w.total)&&w.total>0;
  const station=k=>typeof k==='string'&&Object.prototype.hasOwnProperty.call(stations,k);
@@ -6188,6 +6224,7 @@ function validSnapshot(s){
   (s.splat===null||bug(s.splat)&&finite(s.splat.face)&&[0,1].includes(s.splat.by))&&
   [s.served,s.missed,s.combo,s.seq,s.dirty,s.clean].every(Number.isInteger)&&
   s.clean>=0&&s.clean<=3&&s.dirty>=0&&s.dirty<=3&&typeof s.notice==='string'&&
+  Array.isArray(s.menu)&&s.menu.length===4&&s.menu.every(kind)&&new Set(s.menu).size===4&&
   Array.isArray(s.orders)&&s.orders.length===3&&s.orders.every(o=>o&&kind(o.kind)&&finite(o.left)&&finite(o.ttl))&&
   Array.isArray(s.plates)&&s.plates.every(item)&&Array.isArray(s.loose)&&
   s.loose.every(p=>p&&item(p.item)&&finite(p.x)&&finite(p.z))&&
@@ -6441,7 +6478,7 @@ function modal(){
  if(mode==='lost'){
   html='<h2>隊友已離線</h2><p>本局已暫停，訂單和分數都保留了。</p><button class="primary" data-cmd="resume">單人繼續</button>'
  }else if(mode==='pick'){
-  html='<h2>拿什麼食材？</h2><div id="choices">'+dishes.map((d,i)=>'<button data-cmd="'+i+'">'+icons[i]+d.food+'<small>'+(i===2?'高層・阿粿限定':'下層')+'</small></button>').join('')+'</div><button class="flat" data-cmd="resume">取消</button>'
+  html='<h2>拿什麼食材？</h2><div id="choices">'+state.menu.map(i=>'<button data-cmd="'+i+'">'+icons[i]+dishes[i].food+'<small>'+(i===2?'高層・阿粿限定':i===6?'粉圓專屬':'下層')+'</small></button>').join('')+'</div><button class="flat" data-cmd="resume">取消</button>'
  }else if(mode==='end'){
   html=ceremony(state)
  }else if(online()){
@@ -6467,7 +6504,7 @@ function locate(el,x,y,z){
  el.style.left=(width*.5+x*unit)+'px';el.style.top=(centerY+(z*sin(pitch)-y*cos(pitch))*unit)+'px'
 }
 function stageLabel(item){
- return {raw:dishes[item.kind]?.food,cut:item.kind===1?'雞肉排':'蝦仁',ready:'待裝盤',dish:'餐點',ext:'滅火器'}[item.stage]
+ return {raw:dishes[item.kind]?.food,cut:dishes[item.kind]?.cutName||'半成品',ready:'待裝盤',dish:'餐點',ext:'滅火器'}[item.stage]
 }
 function verb(c,k){
  if(state.roach)return state.who?'肚壓':'爪拍';
@@ -6475,7 +6512,7 @@ function verb(c,k){
  if(picked(c)>=0)return '拾取';
  if(!k)return it?'放下':'互動';
  if(state.heat[k])return state.heat[k].left<=0?'取餐':'加工中';
- return {sink:'洗碗',serve:'交餐',food:it?'退回':'拿食材',board:it?.stage==='raw'?it.kind===1&&state.who?'肚壓':dishes[it.kind].task:'加工',plate:state.plates.length&&it?.stage!=='ready'?'端盤':'裝盤',stove:state.fire?'滅火':'蒸煮',oven:'烘烤',ext:it?.stage==='ext'?'歸還':'拿取'}[k]
+ return {sink:'洗碗',serve:'交餐',food:it?'退回':'拿食材',board:it?.stage==='raw'?(it.kind===1||it.kind===6)&&state.who?'肚壓':dishes[it.kind].task:'加工',plate:state.plates.length&&it?.stage!=='ready'?'端盤':'裝盤',stove:state.fire?'滅火':'蒸煮',oven:'烘烤',ext:it?.stage==='ext'?'歸還':'拿取'}[k]
 }
 function hint(c,it,goal){
  const s=state,name=stations[goal][0];
@@ -6640,13 +6677,13 @@ function buildProps(){
    ball(p,j*.37,h*.29,.27,.27,h*.33,.26,gold)
   }
  });
- [tin,chicken,prawn].forEach((build,i)=>{
+ [tin,chicken,prawn,fish,dumpling,salad,meatball].forEach((build,i)=>{
   add('raw'+i,p=>build(p,0,0,0,1));
   for(let stage of ['ready','dish'])add(stage+i,p=>{
    if(stage==='dish')plate(p,0,0,0,1);
    if(i===2){round(p,0,.29,0,.39,.26,red,.56);round(p,0,.43,0,.52,.022,honey);prawn(p,0,.45,0,1)}
    else if(i===1){round(p,0,.26,0,.54,.21,toast);for(let x of [-.23,0,.23])box(p,x,.37,0,.074,.028,.57,wood)}
-   else tin(p,0,.15,0,.92)
+   else if(i===0)tin(p,0,.15,0,.92);else build(p,0,.16,0,.85)
   })
  })
 }
