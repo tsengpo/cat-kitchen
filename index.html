@@ -35,7 +35,7 @@ h1 svg{position:absolute;width:.75em;height:.75em;right:-.22em;top:-.48em;transf
 #stats{left:18px;top:var(--top);font-size:21px}
 #stats>div,#hand,#tip{background:var(--paper);border:2px solid white;border-radius:99px;box-shadow:var(--shade);padding:0 15px;display:flex;align-items:center;gap:7px;height:45px;font-variant-numeric:tabular-nums}
 #stats svg{color:#ef6844;width:24px}#stats div+div svg{color:#df8b0e;fill:#ffcb42}
-#orders{left:50%;transform:translateX(-50%);top:var(--top);width:min(50%,704px)}
+#orders{left:50%;transform:translateX(-50%);top:calc(var(--top) + 48px);width:min(50%,704px)}
 .ticket{flex:1;position:relative;border-radius:17px;padding:7px 6px 9px;background:var(--paper);border:2px solid white;box-shadow:var(--shade);font-size:clamp(12px,1.15vw,17px);text-align:center;white-space:nowrap}
 .ticket strong{display:flex;align-items:center;justify-content:center;gap:7px;font-weight:900}
 .ticket svg,#menu svg,#hand svg{height:2.5em;width:2.5em}
@@ -55,7 +55,8 @@ h1 svg{position:absolute;width:.75em;height:.75em;right:-.22em;top:-.48em;transf
 #pads #action{width:118px;height:118px;border:4px solid #fff9ec;color:white;font-size:21px;background:linear-gradient(#ff9661,#f45a35);box-shadow:inset 0 5px #ffb383,0 5px #af3b1e,0 10px 13px #99461c44;text-shadow:0 2px #c94024}
 #action svg{width:2em;height:2em}
 #tips{position:absolute;left:50%;bottom:var(--bot);transform:translateX(-50%);display:grid;justify-items:center;gap:12px}
-#tip,#hand{position:static;height:37px;font-size:15px;white-space:nowrap}
+#hand{position:static;height:37px;font-size:15px;white-space:nowrap}
+#tip{position:fixed;top:var(--top);left:50%;transform:translateX(-50%);height:37px;font-size:15px;white-space:nowrap;z-index:6;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
 #tip{background:#754125;color:white;border:none;box-shadow:0 3px 7px #884a2333}
 #hud.chase #tip{background:#ba291a;box-shadow:0 0 0 2px white,0 3px 7px #884a2333}
 #hud.chase #tips{justify-content:center}
@@ -197,7 +198,7 @@ h2{font-size:27px;margin:0 0 15px}#choices{display:flex;gap:9px;margin-bottom:20
 <h1 aria-label="雙貓廚房"><span data-t="雙">雙</span><span data-t="貓">貓</span><span data-t="廚">廚</span><span data-t="房">房</span><svg viewBox="0 0 64 64"><path d="M13 40C-4 36 0 12 16 15C21 0 43 0 48 15C65 13 67 36 51 40V54Q34 61 13 54Z" fill="#fffdf0" stroke="#8c4324" stroke-width="4"/><path d="M14 46Q31 51 50 46M23 47L21 36M40 47L42 36" stroke="#efbc7d" stroke-width="3"/></svg></h1>
 <i class="star s1"></i><i class="star s2"></i><i class="star s3"></i>
 <div id="cta"><div class="duration" role="group" aria-label="每局時間" id="soloTime"></div><div class="modes"><button class="primary" id="start"><svg viewBox="0 0 24 24"><path d="M5 4Q5 1 8 3L21 11Q23 12 21 14L8 22Q5 23 5 20Z"/></svg>開始遊戲</button>
-<button id="multi">雙人連線</button></div></div>
+<button id="multi">雙人連線</button></div><p style="font-size:12px;opacity:.65;margin-top:10px">版本 v2.01</p></div>
 </section>
 <section id="lobby" hidden role="dialog" aria-modal="true" aria-labelledby="lobbyTitle">
  <div class="panel">
@@ -5515,7 +5516,7 @@ function nearest(c,x=c.x,z=c.z){
  let key='',best=Infinity;
  for(const [k,[name,a,b,w,d]] of Object.entries(stations)){
   let gap=edge(x,z,a,b,w,d),score=gap+.28*dist(x,z,a,b);
-  if(gap<c.r+.68&&score<best){best=score;key=k}
+  if(gap<c.r+.9&&score<best){best=score;key=k}
  }
  return key
 }
@@ -6270,11 +6271,12 @@ function broadcastState(n){
  const now=performance.now();
  if(n.pending&&now-n.pendingAt<150)return;
  if(n.pending&&now-n.sentAt>10000)return lost(n);
- if(now-n.sentAt<33&&n.mode===state.mode&&!events.length)return;
+ if(now-n.sentAt<25&&n.mode===state.mode&&!events.length)return;
  if(state.mode==='end'&&n.mode==='end')return;
  n.sentAt=now;n.mode=state.mode;
  // Routes stay on the host. On takeover both cats stop at the last confirmed position.
- const s={...state,cats:state.cats.map(c=>({...c,path:[]}))};
+ const r3=v=>Math.round(v*1000)/1000;
+ const s={...state,cats:state.cats.map(c=>({...c,path:[],x:r3(c.x),z:r3(c.z),dir:r3(c.dir),gait:Object.fromEntries(Object.entries(c.gait).map(([k,v])=>[k,typeof v==='number'?r3(v):v]))}))};
  const packet={t:'state',at:now,s,sounds:events.slice()};
  if(sendFast(n,packet))return;
  const pending=send(n,packet);
@@ -6356,7 +6358,16 @@ function guestFrame(n,controls){
    gait[k]=mix(u.gait[k],v.gait[k],f);
   gait.phase=(u.gait.phase+((v.gait.phase-u.gait.phase+2)%2)*f)%2;
   return {...c,gait,x:mix(u.x,v.x,f),z:mix(u.z,v.z,f),dir:u.dir+Math.atan2(sin(dir),cos(dir))*f}
- })}
+ })};
+ // Local prediction: own cat moves with the joystick immediately,
+ // then blends back toward the host position each frame.
+ const me=state.cats[state.who],dt=min(.05,elapsed/1000);
+ if(!n.pred||hypot(n.pred.x-me.x,n.pred.z-me.z)>1.4)n.pred={x:me.x,z:me.z,dir:me.dir};
+ n.pred.x=clamp(n.pred.x+x*me.speed*dt,-5.2,5.2);
+ n.pred.z=clamp(n.pred.z+z*me.speed*dt,-3.5,5.3);
+ n.pred.x=mix(n.pred.x,me.x,.1);n.pred.z=mix(n.pred.z,me.z,.1);
+ if(x||z)n.pred.dir=Math.atan2(x,z);
+ state={...state,cats:state.cats.map((c,i)=>i===state.who?{...c,x:n.pred.x,z:n.pred.z,dir:n.pred.dir}:c)};
 }
 function lost(n){
  if(n!==session)return;
@@ -6553,7 +6564,7 @@ function modal(){
  if(mode==='lost'){
   html='<h2>隊友已離線</h2><p>本局已暫停，訂單和分數都保留了。</p><button class="primary" data-cmd="resume">單人繼續</button>'
  }else if(mode==='pick'){
-  html='<h2>拿什麼食材？</h2><div id="choices">'+state.menu.map(i=>'<button data-cmd="'+i+'">'+icons[i]+dishes[i].food+'<small>'+(i===2?'高層・阿粿限定':i===6?'粉圓專屬':'下層')+'</small></button>').join('')+'</div><button class="flat" data-cmd="resume">取消</button>'
+  html='<h2>拿什麼食材？</h2><div id="choices">'+state.menu.map(i=>{const no=i===2&&state.who===1||i===6&&state.who===0;return '<button data-cmd="'+i+'"'+(no?' disabled style="opacity:.45"':'')+'>'+icons[i]+dishes[i].food+'<small>'+(i===2?(state.who?'換阿粿拿':'高層・阿粿限定'):i===6?(state.who?'粉圓專屬':'換粉圓壓'):'下層')+'</small></button>'}).join('')+'</div><button class="flat" data-cmd="resume">取消</button>'
  }else if(mode==='end'){
   html=ceremony(state)
  }else if(online()){
