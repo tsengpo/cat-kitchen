@@ -54,9 +54,9 @@ h1 svg{position:absolute;width:.75em;height:.75em;right:-.22em;top:-.48em;transf
 #pads button{font-size:17px;flex-direction:column;gap:1px;width:85px;height:85px}
 #pads #action{width:118px;height:118px;border:4px solid #fff9ec;color:white;font-size:21px;background:linear-gradient(#ff9661,#f45a35);box-shadow:inset 0 5px #ffb383,0 5px #af3b1e,0 10px 13px #99461c44;text-shadow:0 2px #c94024}
 #action svg{width:2em;height:2em}
-#tips{position:absolute;left:50%;bottom:var(--bot);transform:translateX(-50%);display:grid;justify-items:center;gap:12px}
+#tips{position:absolute;left:0;right:0;bottom:var(--bot);display:grid;justify-items:center;gap:12px;pointer-events:none}
 #hand{position:static;height:37px;font-size:15px;white-space:nowrap}
-#tip{position:fixed;top:calc(var(--top) + 104px);left:50%;transform:translateX(-50%);height:37px;font-size:15px;white-space:nowrap;z-index:6;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
+#tip{position:fixed;top:calc(var(--top) + 112px);left:50%;transform:translateX(-50%);height:37px;font-size:15px;white-space:nowrap;z-index:6;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
 #tip{background:#754125;color:white;border:none;box-shadow:0 3px 7px #884a2333}
 #hud.chase #tip{background:#ba291a;box-shadow:0 0 0 2px white,0 3px 7px #884a2333}
 #hud.chase #tips{justify-content:center}
@@ -194,7 +194,7 @@ h2{font-size:27px;margin:0 0 15px}#choices{display:flex;gap:9px;margin-bottom:20
 <body>
 <main>
 <canvas aria-label="雙貓廚房 3D 場景"></canvas>
-<section id="splash"><div style="position:absolute;top:max(14px,env(safe-area-inset-top));left:max(14px,env(safe-area-inset-left));background:#754125;color:#fff9e9;font-size:15px;font-weight:900;padding:5px 14px;border-radius:99px;border:2px solid #fff9e9;box-shadow:0 3px 7px #884a2333;z-index:3">v2.04</div>
+<section id="splash"><div style="position:absolute;top:max(14px,env(safe-area-inset-top));left:max(14px,env(safe-area-inset-left));background:#754125;color:#fff9e9;font-size:15px;font-weight:900;padding:5px 14px;border-radius:99px;border:2px solid #fff9e9;box-shadow:0 3px 7px #884a2333;z-index:3">v2.05</div>
 <h1 aria-label="雙貓廚房"><span data-t="雙">雙</span><span data-t="貓">貓</span><span data-t="廚">廚</span><span data-t="房">房</span><svg viewBox="0 0 64 64"><path d="M13 40C-4 36 0 12 16 15C21 0 43 0 48 15C65 13 67 36 51 40V54Q34 61 13 54Z" fill="#fffdf0" stroke="#8c4324" stroke-width="4"/><path d="M14 46Q31 51 50 46M23 47L21 36M40 47L42 36" stroke="#efbc7d" stroke-width="3"/></svg></h1>
 <i class="star s1"></i><i class="star s2"></i><i class="star s3"></i>
 <div id="cta"><div class="duration" role="group" aria-label="每局時間" id="soloTime"></div><div class="modes"><button class="primary" id="start"><svg viewBox="0 0 24 24"><path d="M5 4Q5 1 8 3L21 11Q23 12 21 14L8 22Q5 23 5 20Z"/></svg>開始遊戲</button>
@@ -5394,11 +5394,12 @@ function kitchen(){
  round(p,5.147,1.442,-.087,.676,.123,red);
  pot(p,5.147,1.519,-.087,.634,red);
  for(let i of [-1,1])round(p,5.147+i*.39,1.429,.71,.12,.08,steel);
- for(let x of [-5.05,5.05]){
-  box(p,x,.037,4.93,1.324,.088,1.257,wood);
-  plant(p,x,.062,4.93,1.25,cream)
- }
+ box(p,-5.05,.037,4.93,1.324,.088,1.257,wood);
+ plant(p,-5.05,.062,4.93,1.25,cream);
  box(p,5.08,.711,1.959,.822,1.21,.485,cream);
+ round(p,5.05,.62,4.93,.58,1.24,0x8a97a5);
+ round(p,5.05,1.28,4.93,.62,.1,0x5d6b78);
+ box(p,5.05,.85,4.38,.54,.38,.06,0xfff3d8);
  bake(p);
  for(let [x,z,w,d,a] of [[0,.85,9.18,4.59,.35],[0,-4.19,21,3.7,.34],[-5,.23,3,8,.3],[5,.23,3,8,.3],[-5,4.88,3,2,.46],[5,4.88,3,2,.46]])shadow(room,x,z,w,d,a)
 }
@@ -5456,7 +5457,7 @@ const dishes=[
 const stations={
  food:['食材櫃',-4,-4.91,3.82,1.73],serve:['送餐窗口',0,-4.91,3.85,1.73],sink:['水槽',4,-4.91,3.82,1.73],
  board:['砧板',-1.25,.78,2.5,2.1],plate:['裝盤台',1.25,.78,2.5,2.1],
- oven:['蒸烤箱',-5.14,.06,1.4,4.26],stove:['爐子',5.14,-.49,1.4,2.97],ext:['滅火器',5.14,1.67,1.4,1.25]
+ oven:['烤箱',-5.14,.06,1.4,4.26],stove:['爐子',5.14,-.49,1.4,2.97],ext:['滅火器',5.14,1.67,1.4,1.25],trash:['垃圾桶',5.05,4.93,1.32,1.26]
 };
 const obstacles=[[0,.78,5,2.1],[-5.14,.06,1.4,4.26],[5.14,.06,1.4,4.26],[-5.05,4.93,1.32,1.26],[5.05,4.93,1.32,1.26]];
 // World units, seconds, degrees per second and distance per alternating paw.
@@ -5780,6 +5781,10 @@ function interact(c,k){
    state.heat[k]={kind:it.kind,label:k==='oven'?'烘烤':'蒸煮',left:sec,total:sec};
    c.hand=[];cue('take')
   }else msg('先在砧板加工食材')
+ }else if(k==='trash'){
+  if(!c.hand.length)return msg('手上沒有東西可丟');
+  if(c.hand.some(h=>h.stage==='dish'))state.dirty+=c.hand.filter(h=>h.stage==='dish').length;
+  c.hand=[];cue('take');msg('丟掉了，手空出來了')
  }else if(k==='plate'){
   if(it?.stage==='ready'){
    if(!state.clean)return msg('沒盤子了！先放下食物，再去洗碗');
