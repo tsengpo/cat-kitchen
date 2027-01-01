@@ -35,7 +35,7 @@ h1 svg{position:absolute;width:.75em;height:.75em;right:-.22em;top:-.48em;transf
 #stats{left:18px;top:var(--top);font-size:21px}
 #stats>div,#hand,#tip{background:var(--paper);border:2px solid white;border-radius:99px;box-shadow:var(--shade);padding:0 15px;display:flex;align-items:center;gap:7px;height:45px;font-variant-numeric:tabular-nums}
 #stats svg{color:#ef6844;width:24px}#stats div+div svg{color:#df8b0e;fill:#ffcb42}
-#orders{left:50%;transform:translateX(-50%);top:calc(var(--top) + 48px);width:min(50%,704px)}
+#orders{left:50%;transform:translateX(-50%);top:var(--top);width:min(50%,704px)}
 .ticket{flex:1;position:relative;border-radius:17px;padding:7px 6px 9px;background:var(--paper);border:2px solid white;box-shadow:var(--shade);font-size:clamp(12px,1.15vw,17px);text-align:center;white-space:nowrap}
 .ticket strong{display:flex;align-items:center;justify-content:center;gap:7px;font-weight:900}
 .ticket svg,#menu svg,#hand svg{height:2.5em;width:2.5em}
@@ -56,7 +56,7 @@ h1 svg{position:absolute;width:.75em;height:.75em;right:-.22em;top:-.48em;transf
 #action svg{width:2em;height:2em}
 #tips{position:absolute;left:50%;bottom:var(--bot);transform:translateX(-50%);display:grid;justify-items:center;gap:12px}
 #hand{position:static;height:37px;font-size:15px;white-space:nowrap}
-#tip{position:fixed;top:var(--top);left:50%;transform:translateX(-50%);height:37px;font-size:15px;white-space:nowrap;z-index:6;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
+#tip{position:fixed;top:calc(var(--top) + 104px);left:50%;transform:translateX(-50%);height:37px;font-size:15px;white-space:nowrap;z-index:6;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
 #tip{background:#754125;color:white;border:none;box-shadow:0 3px 7px #884a2333}
 #hud.chase #tip{background:#ba291a;box-shadow:0 0 0 2px white,0 3px 7px #884a2333}
 #hud.chase #tips{justify-content:center}
@@ -194,7 +194,7 @@ h2{font-size:27px;margin:0 0 15px}#choices{display:flex;gap:9px;margin-bottom:20
 <body>
 <main>
 <canvas aria-label="雙貓廚房 3D 場景"></canvas>
-<section id="splash"><div style="position:absolute;top:max(14px,env(safe-area-inset-top));left:max(14px,env(safe-area-inset-left));background:#754125;color:#fff9e9;font-size:15px;font-weight:900;padding:5px 14px;border-radius:99px;border:2px solid #fff9e9;box-shadow:0 3px 7px #884a2333;z-index:3">v2.03</div>
+<section id="splash"><div style="position:absolute;top:max(14px,env(safe-area-inset-top));left:max(14px,env(safe-area-inset-left));background:#754125;color:#fff9e9;font-size:15px;font-weight:900;padding:5px 14px;border-radius:99px;border:2px solid #fff9e9;box-shadow:0 3px 7px #884a2333;z-index:3">v2.04</div>
 <h1 aria-label="雙貓廚房"><span data-t="雙">雙</span><span data-t="貓">貓</span><span data-t="廚">廚</span><span data-t="房">房</span><svg viewBox="0 0 64 64"><path d="M13 40C-4 36 0 12 16 15C21 0 43 0 48 15C65 13 67 36 51 40V54Q34 61 13 54Z" fill="#fffdf0" stroke="#8c4324" stroke-width="4"/><path d="M14 46Q31 51 50 46M23 47L21 36M40 47L42 36" stroke="#efbc7d" stroke-width="3"/></svg></h1>
 <i class="star s1"></i><i class="star s2"></i><i class="star s3"></i>
 <div id="cta"><div class="duration" role="group" aria-label="每局時間" id="soloTime"></div><div class="modes"><button class="primary" id="start"><svg viewBox="0 0 24 24"><path d="M5 4Q5 1 8 3L21 11Q23 12 21 14L8 22Q5 23 5 20Z"/></svg>開始遊戲</button>
@@ -5498,8 +5498,9 @@ const menuKind=()=>state.menu[Math.floor(Math.random()*state.menu.length)];
 function begin(duration=selectedDuration){
  state=initial(duration);state.mode='play';
  // 每局隨機抽 4 道當本局菜單，避免單調；訂單只出菜單內的菜。
- state.menu=[0,1,2,3,4,5,6].sort(()=>Math.random()-.5).slice(0,4);
- const first=[...state.menu].sort(()=>Math.random()-.5).slice(0,3);
+ const pick=a=>[...a].sort(()=>Math.random()-.5);
+ state.menu=[...pick([0,1,2]).slice(0,2),...pick([3,4,5,6]).slice(0,2)].sort(()=>Math.random()-.5);
+ const fresh=state.menu.filter(k=>k>=3),lead=fresh[Math.floor(Math.random()*fresh.length)],first=[lead,...[...state.menu].sort(()=>Math.random()-.5).filter(k=>k!==lead).slice(0,2)];
  state.orders=first.map(order);
  msg('本局菜單：'+state.menu.map(k=>dishes[k].name).join('、'),3.5);
  // Seconds remaining. Preserve the original three-minute windows and random jitter.
