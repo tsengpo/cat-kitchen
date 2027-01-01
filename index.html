@@ -6088,6 +6088,10 @@ function send(n,data,to=n.peer){
   else return Promise.resolve(n.transmit(data,to)).catch(failed)
  }catch{failed()}
 }
+function sendFast(n,data){
+ if(n!==session||!n.fast||n.fast.readyState!=='open')return false;
+ try{n.fast.send(JSON.stringify(data));return true}catch{return false}
+}
 function leaveRoom(room){
  try{Promise.resolve(room?.leave()).catch(()=>{})}catch{}
 }
@@ -6149,7 +6153,18 @@ async function openNetwork(n){
    n.transmit=transmit;n.room=room;
    listen((data,id)=>{if(n.room===room)receive(n,data,id)});
    room.onPeerLeave(id=>{if(n===session&&n.room===room&&n.peer===id)lost(n)});
-   room.onPeerJoin(id=>{if(n.room===room)send(n,{t:n.host?'invite':'hello'},id)});
+   room.onPeerJoin(id=>{
+    if(n.room!==room)return;
+    try{
+     const pc=room.getPeers?.()[id];
+     if(pc&&!n.fast){
+      const ch=pc.createDataChannel('kitchen-state',{negotiated:true,id:42,ordered:false,maxRetransmits:0});
+      ch.onmessage=e=>{try{receive(n,JSON.parse(e.data),id)}catch{}};
+      n.fast=ch;
+     }
+    }catch{}
+    send(n,{t:n.host?'invite':'hello'},id)
+   });
    n.status='等待對方 · Trystero P2P';n.since=performance.now();
    return
   }catch(error){
@@ -6260,7 +6275,9 @@ function broadcastState(n){
  n.sentAt=now;n.mode=state.mode;
  // Routes stay on the host. On takeover both cats stop at the last confirmed position.
  const s={...state,cats:state.cats.map(c=>({...c,path:[]}))};
- const pending=send(n,{t:'state',at:now,s,sounds:events.slice()});
+ const packet={t:'state',at:now,s,sounds:events.slice()};
+ if(sendFast(n,packet))return;
+ const pending=send(n,packet);
  if(pending){
   n.pending=true;n.pendingAt=now;
   pending.finally(()=>{if(n.pendingAt===now)n.pending=false})
@@ -6311,7 +6328,8 @@ function guestFrame(n,controls){
  const now=performance.now(),{x,z}=controls,commands=controls.commands.filter(legalCommand);
  if(commands.length||(x!==n.x||z!==n.z)&&now-n.inputAt>33||now-n.inputAt>100){
   n.x=x;n.z=z;n.inputAt=now;
-  send(n,{t:'input',x,z,commands,chase:state.roach?.id})
+  const packet={t:'input',x,z,commands,chase:state.roach?.id};
+  if(commands.length||!sendFast(n,packet))send(n,packet);
  }
  const frames=n.frames,lastFrame=n.latest;
  if(!lastFrame||session!==n)return;
